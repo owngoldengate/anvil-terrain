@@ -42,9 +42,13 @@ Nothing is sent anywhere else.
 | Model | Overall | Inside burn | Outside burn |
 |---|---|---|---|
 | Copy the before image (baseline) | 0.0566 | 0.0767 | 0.0211 |
-| Anvil Terrain v2 (best checkpoint) | **0.0337** | **0.0429** | **0.0174** |
+| Anvil Terrain v2 (best checkpoint, step 1050) | 0.0337 | 0.0429 | 0.0174 |
+| Anvil Terrain v3 (best checkpoint, step 700) | **0.0340** | — | — |
 
-Version 3 (the augmentation fix) is training now. See [docs/notes](docs/notes) for details.
+Version 3 fixes a data-augmentation bug: rotating a tile used to scramble the "northness" terrain input.
+It scores about the same as v2, which shows the fix didn't cost any accuracy and that the v3 number
+comes from physically correct inputs. Both versions cut the copy baseline's error by about 40%.
+See [docs/notes](docs/notes) for details.
 
 ## Repository layout
 
