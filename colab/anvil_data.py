@@ -65,7 +65,7 @@ FIRES = {
         "post_window": ("2020-09-24", "2020-11-01"),    # after containment (2020-09-23)
         "pinned_pre": "S2A_12SYJ_20191012_1_L2A",
         "pinned_post": "S2B_12SYJ_20201021_1_L2A",
-        "notes": "Grass, sage, pinyon-juniper and fir. Post window is days after containment.",
+        "notes": "Grass, sage, pinyon-juniper and fir. Post scene is about four weeks after containment (early post-fire).",
     },
     "cameron_peak_2020": {
         "role": "final_evaluation",

@@ -24,7 +24,8 @@ Here's the task. You give the model:
 - a **before** image of a landscape (Sentinel-2, 6 color bands), and
 - an **outline** of where a fire burns (the "scenario"),
 
-and it tries to produce the **after** image: what that landscape looks like once it has burned.
+and it tries to produce the **after** image: what that landscape looked like about four weeks
+after the fire was contained (the date of the real after image it learns from).
 This kind of task is called **conditional synthesis**: the model generates a picture *given* a
 condition (here, the burn outline).
 
@@ -44,7 +45,8 @@ You'll go step by step:
 | 10 | Conditional synthesis on a fire the model has never seen, using an official perimeter | Whether it learned something general |
 
 **Important:** everything the model outputs is a **synthetic picture**, not a forecast. The
-model doesn't know about wind, fuel or terrain. Generated images are labeled as synthetic.
+model sees terrain (elevation, slope, which way slopes face) but not wind, fuel or weather.
+Generated images are labeled as synthetic.
 
 **Before you start:** go to *Runtime → Change runtime type* and choose a **T4 GPU**. The
 notebook still runs on CPU, just slowly.
@@ -253,7 +255,9 @@ problems, not model problems.
 - **dNBR** ("difference in Normalized Burn Ratio") measures how much the vegetation signal
   dropped between before and after. Above about 0.1 usually means burned.
 - **Burn outline** is a smoothed shape of the burned area at about 100 m detail, similar to
-  a mapped fire perimeter. This is the "scenario" we give the model.
+  a mapped fire perimeter. This is the "scenario" we give the model. Being *inside* the outline
+  is not the same as being burned: the outline includes unburned patches, so "% of a tile inside
+  the outline" means outline (perimeter) membership, not the share of pixels that burned.
 - **SCL** is the satellite processor's own label for every pixel (vegetation, cloud, shadow…).
 
 > **Your turn.** Before you scroll down, answer:
@@ -736,6 +740,7 @@ model, history, TRAINING_DONE = train()
 if (RUN_DIR / "best.pt").exists():
     b = torch.load(RUN_DIR / "best.pt", map_location="cpu", weights_only=False)
     print(f"Best validation error {b['val']:.5f} at step {b['step']}: that version (best.pt) is used from here on.")
+    print("Note: this Pine Gulch validation score also chose the checkpoint, so it is not an independent test.")
 """)
 
 code(r"""
@@ -778,13 +783,14 @@ else:
         for r, i in enumerate(order.tolist()):
             x = Xva[i:i+1].to(device)
             panels = [(x, "Before"), (early(x), f"Early, step {EARLY_STEP} (SYNTHETIC)"),
-                      (late(x), "Best version (SYNTHETIC)"), (Yva[i:i+1], "Real after")]
+                      (late(x), "Best version (SYNTHETIC)"), (Yva[i:i+1], "Real after (Oct 21, 2020)")]
             for c, (t, name) in enumerate(panels):
                 ax[r, c].imshow(show(t)); ax[r, c].set_title(name)
             ax[r, 4].imshow((late(x).cpu() - Yva[i:i+1]).abs().mean(1)[0], cmap="magma", vmin=0, vmax=0.2)
             ax[r, 4].set_title("Best version's error (bright = wrong)")
     for a in ax.flat: a.set_xticks([]); a.set_yticks([])
-    plt.tight_layout(); plt.show()
+    fig.suptitle("SELECTED tiles: the 3 validation tiles with the most area inside the outline (not a random sample)", fontsize=14)
+    plt.tight_layout(rect=(0, 0, 1, 0.97)); plt.show()
     for name, mdl in ((f"early (step {EARLY_STEP})", early), ("best", late), ("final (last step)", final)):
         print(f"{name:20s}", {k: round(v, 4) for k, v in score(mdl, Xva, Yva, Vva).items()})
     print(f"{'copy baseline':20s}", {k: round(v, 4) for k, v in baseline_val.items()})
@@ -817,7 +823,9 @@ Keep in mind when reading the results:
 - **Different landscape:** Pine Gulch was mostly grass, sage and pinyon-juniper; Cameron Peak
   is conifer forest.
 - **Different "after":** Cameron Peak was contained in December, so its after image is from the
-  next summer, with some regrowth. Pine Gulch's is from weeks after the fire.
+  following summer (about 8 months after containment). It shows the landscape after a winter and
+  the first season of recovery, not the immediate damage. Pine Gulch's after image is from about
+  four weeks after containment: early post-fire condition, which is what Anvil was trained on.
 
 A model that only beats the copy baseline by a little, or not at all, is an honest and
 interesting result.
@@ -916,12 +924,30 @@ Steps 8 and 10 are optional here: the deck uses the trained model if it exists, 
 gallery adds unseen-fire examples if Step 10 has been run.
 
 1. **Slide deck:** click **Next** and **Back** to step through the story.
-2. **Live demo:** pick a tile, then choose a scenario. You can use the real burn outline, no
-   fire, or **draw your own fire** with the sliders. Anvil generates the after-image live.
-3. **Best results:** the examples where Anvil beat simply copying the before image by the most.
+2. **Live demo:** pick a tile, then choose a scenario. You can use the traced burn outline, no
+   fire, or **draw your own fire** with the sliders. Anvil generates the after-image live. The demo
+   opens on a **selected** tile (the partly outlined tile where Anvil does best), labeled as such.
+3. **Selected examples:** hand-picked best cases, where Anvil beat simply copying the before image
+   by the most. They are not typical; the averages are on the baseline slide.
 
 Everything Anvil generates is labeled **SYNTHETIC**. It's a visualization conditional on the
 outline it's given, not a forecast.
+
+**Scientific notes for the presenter**
+- **What the scores mean.** The demo model's 0.0340 overall error is on **Pine Gulch validation
+  tiles that also chose the checkpoint**, so it is not an independent test. The independent test is
+  Cameron Peak (Step 10), which stays reserved.
+- **Outline, not burn map.** "Inside the outline" is membership in a smoothed outline (about 100 m),
+  not the share of pixels that burned.
+- **Which "after".** Pine Gulch's after image is about four weeks after containment (early post-fire).
+  Cameron Peak's is from the following summer, which shows a winter and first-season recovery, not
+  immediate damage.
+- **Separate five-fire pilot.** A different experiment, a multi-fire U-Net trained for a fixed 50
+  updates with leave-one-fire-out folds, used five *other* fires; Pine Gulch is not among them. On
+  five new 2.56 km sites, equal-fire mean six-band reflectance MAE / dNBR MAE was: copy 0.02906 /
+  0.21635; **regional median 0.02592 / 0.16376**; vegetation-stratified 0.02599 / 0.16389;
+  multi-fire U-Net 0.02755 / 0.19320. So a simple regional median beat that U-Net there. These
+  numbers are not comparable with the Pine Gulch 0.0340.
 """)
 
 form_code(r"""
@@ -955,7 +981,8 @@ def _off(ax):
 def _head(fig, title, sub=None):
     fig.suptitle(title, fontsize=20, fontweight="bold", x=0.02, ha="left")
     if sub:
-        fig.text(0.02, 0.905, sub, fontsize=12.5, color="0.35", ha="left")
+        # placed a fixed distance below the title, so it never overlaps on short figures
+        fig.text(0.02, 0.98 - 0.42 / fig.get_figheight(), sub, fontsize=12.5, color="0.35", ha="left", va="top")
 
 def _blank(fig):
     # Figures with no axes are not displayed inline, so text-only slides get an invisible one.
@@ -968,7 +995,7 @@ def _needs_model():
 def slide_question():
     fig, ax = plt.subplots(1, 2, figsize=(14, 6.4))
     ax[0].imshow(ad.rgb(pilot["pre"])); ax[0].set_title("Before: October 2019", fontsize=14)
-    ax[1].imshow(ad.rgb(pilot["post"])); ax[1].set_title("After: October 2020, Pine Gulch Fire", fontsize=14)
+    ax[1].imshow(ad.rgb(pilot["post"])); ax[1].set_title("After: Oct 21, 2020, about 4 weeks after containment", fontsize=14)
     _off(ax); _head(fig, "Can a model learn what a burned landscape looks like?",
                     "Real Sentinel-2 satellite images, 10 m per pixel, about 5 km across")
     plt.tight_layout(rect=(0, 0, 1, 0.87)); plt.show()
@@ -978,7 +1005,7 @@ def slide_seeing_fire():
     ax[0].imshow(ad.swir_false_color(pilot["pre"])); ax[0].set_title("Before, infrared view", fontsize=13)
     ax[1].imshow(ad.swir_false_color(pilot["post"])); ax[1].set_title("After, infrared view", fontsize=13)
     im = ax[2].imshow(np.where(pilot["valid"], pilot["dnbr"], np.nan), cmap="RdYlGn_r", vmin=-0.3, vmax=0.9)
-    ax[2].set_title("Vegetation lost (dNBR): red = burned", fontsize=13); fig.colorbar(im, ax=ax[2], fraction=0.046)
+    ax[2].set_title("Burn-index drop (dNBR): red = larger drop", fontsize=13); fig.colorbar(im, ax=ax[2], fraction=0.046)
     _off(ax); _head(fig, "Infrared light makes the burn obvious",
                     "Healthy plants reflect near-infrared; burned ground reflects shortwave infrared")
     plt.tight_layout(rect=(0, 0, 1, 0.86)); plt.show()
@@ -987,10 +1014,10 @@ def slide_task():
     fig, ax = plt.subplots(1, 3, figsize=(15, 5.6))
     ax[0].imshow(ad.rgb(pilot["pre"])); ax[0].set_title("Input 1: the before image", fontsize=13)
     ax[1].imshow(ad.rgb(pilot["pre"])); ax[1].contour(pilot["outline"], levels=[0.5], colors="yellow", linewidths=2)
-    ax[1].set_title("Input 2: where the fire burns\n(+ elevation, slope, aspect, greenness)", fontsize=13)
-    ax[2].imshow(ad.rgb(pilot["post"])); ax[2].set_title("Target: the real after image", fontsize=13)
+    ax[1].set_title("Input 2: burn outline (inside or outside)\n(+ elevation, slope, aspect, pre-fire greenness)", fontsize=13)
+    ax[2].imshow(ad.rgb(pilot["post"])); ax[2].set_title("Target: real image about 4 weeks\nafter containment", fontsize=13)
     _off(ax); _head(fig, "The task: conditional synthesis",
-                    "Anvil is told WHERE the fire burns and learns WHAT burned ground looks like")
+                    "Anvil is told which pixels are INSIDE the outline and learns what that ground looked like weeks later")
     plt.tight_layout(rect=(0, 0, 1, 0.86)); plt.show()
 
 def slide_model():
@@ -1014,13 +1041,18 @@ def slide_model():
 
 def slide_baseline():
     fig, ax = plt.subplots(figsize=(12, 5.4))
-    keys, labels = ["inside_burn", "outside_burn"], ["Inside the burn", "Outside the burn"]
+    keys, labels = ["inside_burn", "outside_burn"], ["Inside the outline", "Outside the outline"]
     xs = np.arange(2); ax.bar(xs - 0.18, [baseline_val[k] for k in keys], 0.36, label="Copy the before image", color="0.65")
     if DEMO_VAL is not None:
         ax.bar(xs + 0.18, [DEMO_VAL[k] for k in keys], 0.36, label=f"Anvil ({DEMO_NAME})", color="#4c72b0")
     ax.set_xticks(xs); ax.set_xticklabels(labels, fontsize=13); ax.set_ylabel("Average error (lower is better)")
     ax.legend(fontsize=12); ax.spines[["top", "right"]].set_visible(False)
-    _head(fig, "The bar to beat: just copy the before image", "Scored on validation tiles the model never trained on")
+    if DEMO_VAL is not None:
+        ax.text(0.5, 0.97, f"Overall error: Anvil {DEMO_VAL['all']:.4f} vs copying {baseline_val['all']:.4f}\n"
+                "(not an independent test; Cameron Peak is held out for that)",
+                transform=ax.transAxes, ha="center", va="top", fontsize=12)
+    _head(fig, "The bar to beat: just copy the before image",
+          "Pine Gulch validation tiles: never trained on, but also used to choose the checkpoint")
     plt.tight_layout(rect=(0, 0, 1, 0.86)); plt.show()
 
 def slide_training():
@@ -1031,7 +1063,7 @@ def slide_training():
     ax.plot(s, [r["val_loss"] for r in h], lw=2.5, label="Anvil on validation tiles", color="#4c72b0")
     ax.axhline(baseline_val["all"], ls="--", color="0.5", label="Copy the before image")
     if DEMO_CK and "step" in DEMO_CK:
-        ax.axvline(DEMO_CK["step"], color="#dd8452", lw=1.5, label=f"Best version kept (step {DEMO_CK['step']})")
+        ax.axvline(DEMO_CK["step"], color="#dd8452", lw=1.5, label=f"Best version kept (step {DEMO_CK['step']}, chosen on validation)")
     ax.set_xlabel("Training step"); ax.set_ylabel("Error (lower is better)"); ax.legend(fontsize=12)
     ax.spines[["top", "right"]].set_visible(False)
     _head(fig, "Training: thousands of small nudges", "Each step shows the model 16 tiles and nudges every weight to reduce the error")
@@ -1066,7 +1098,7 @@ def _show_scenario(ax, x, mask):
     ax.imshow(np.dstack([np.ones_like(m), np.ones_like(m) * 0.85, np.zeros_like(m), 0.28 * m]))
     if 0 < m.mean() < 1:
         ax.contour(m, levels=[0.5], colors="yellow", linewidths=2)
-    return f"{100 * m.mean():.0f}% of tile burned"
+    return f"{100 * m.mean():.0f}% of tile inside outline"
 
 def slide_early_late():
     if DEMO_MODEL is None:
@@ -1077,11 +1109,12 @@ def slide_early_late():
         if EARLY_MODEL is not None:
             panels.append((EARLY_MODEL(x), f"Early in training (step {EARLY_STEP})\nSYNTHETIC"))
         panels.append((DEMO_MODEL(x), "After training\nSYNTHETIC"))
-    panels.append((Yva[i:i+1], "Real after"))
+    panels.append((Yva[i:i+1], "Real after\n(Oct 21, 2020)"))
     fig, ax = plt.subplots(1, len(panels), figsize=(4.2 * len(panels), 5))
     for a, (t, name) in zip(ax, panels):
         a.imshow(show(t)); a.set_title(name, fontsize=12)
-    _off(ax); _head(fig, "What the model learns over time", "A validation tile it never trained on")
+    _off(ax); _head(fig, "What the model learns over time",
+                    f"SELECTED validation tile #{i} (the one most inside the outline); never trained on")
     plt.tight_layout(rect=(0, 0, 1, 0.84)); plt.show()
 
 def slide_limits():
@@ -1089,7 +1122,9 @@ def slide_limits():
     lines = ["Every Anvil image is SYNTHETIC: a visualization, not a forecast.",
              "It is conditional: someone has to say where the fire burns.",
              "It sees the terrain (elevation, slope, which way slopes face) but not wind, fuel or weather.",
-             "Trained on one fire so far (Pine Gulch: grass, sage, pinyon-juniper)."]
+             "Trained on one fire so far (Pine Gulch: grass, sage, pinyon-juniper).",
+             "Its 'after' is about 4 weeks after containment: early post-fire, not later recovery.",
+             "Scores are on Pine Gulch validation tiles, which also chose the checkpoint."]
     ev = RUN_DIR / "unseen_eval.json"
     if ev.exists():
         r = json.loads(ev.read_text()); m, c = r["model"]["inside_burn"], r["copy_baseline"]["inside_burn"]
@@ -1097,14 +1132,14 @@ def slide_limits():
     else:
         lines.append("Not yet tested on a fire it has never seen (Step 10).")
     for k, t in enumerate(lines):
-        fig.text(0.05, 0.75 - k * 0.13, "•  " + t, fontsize=16)
+        fig.text(0.04, 0.80 - k * 0.105, "•  " + t, fontsize=14.5)
     _head(fig, "What Anvil can and can't do")
     plt.show()
 
 def slide_demo_next():
     fig = plt.figure(figsize=(14, 3.5)); _blank(fig)
     fig.text(0.5, 0.55, "Live demo: scroll down, pick a tile, and draw your own fire", ha="center", fontsize=20, fontweight="bold")
-    fig.text(0.5, 0.3, "Then: the best results so far", ha="center", fontsize=14, color="0.35"); plt.show()
+    fig.text(0.5, 0.3, "Then: selected examples (best cases)", ha="center", fontsize=14, color="0.35"); plt.show()
 
 SLIDES = [slide_question, slide_seeing_fire, slide_task, slide_model, slide_baseline,
           slide_training, slide_early_late, slide_limits, slide_demo_next]
@@ -1125,7 +1160,7 @@ if TEST_MODE:      # the automatic test draws every slide so it can check them
 
 form_code(r"""
 #@title Live demo: pick a tile and draw your own fire
-def live_demo(tile=0, scenario="Real burn outline", center_x=0.5, center_y=0.5, radius=0.3):
+def live_demo(tile=0, scenario="Traced burn outline", center_x=0.5, center_y=0.5, radius=0.3):
     if DEMO_MODEL is None:
         return _needs_model()
     x = Xva[tile:tile+1].clone(); H = x.shape[-1]
@@ -1139,29 +1174,32 @@ def live_demo(tile=0, scenario="Real burn outline", center_x=0.5, center_y=0.5, 
     change = (out[0, :6] - x[0, :6]).abs().mean(0)
     fig, ax = plt.subplots(1, 4, figsize=(18, 5))
     share = _show_scenario(ax[0], x, x[0, 6])
-    ax[0].set_title(f"Before + scenario (yellow)\n{share}", fontsize=13)
+    ax[0].set_title(f"Before + outline scenario (yellow)\n{share} (membership, not % burned)", fontsize=12)
     ax[1].imshow(show(out)); ax[1].set_title("Anvil's after image\nSYNTHETIC", fontsize=13)
     ax[2].imshow(change, cmap="magma", vmin=0, vmax=max(0.02, float(change.quantile(0.99))))
     ax[2].set_title("Where Anvil changed the image\n(brighter = bigger change)", fontsize=13)
     ax[3].imshow(show(Yva[tile:tile+1]))
-    ax[3].set_title("Real after" + ("" if scenario == "Real burn outline" else "\n(real fire, not your scenario)"), fontsize=13)
-    _off(ax); plt.tight_layout(); plt.show()
+    ax[3].set_title("Real after (Oct 21, 2020)" + ("" if scenario == "Traced burn outline" else "\n(real fire, not your scenario)"), fontsize=13)
+    fig.suptitle(f"Pine Gulch validation tile #{tile}" + ("  —  SELECTED example: the partly outlined tile where Anvil does best"
+                 if tile == _DEMO_PICK else ""), fontsize=13, fontweight="bold" if tile == _DEMO_PICK else "normal")
+    _off(ax); plt.tight_layout(rect=(0, 0, 1, 0.9)); plt.show()
 
+_DEMO_PICK = _edge_val()
 _ui = dict(
-    tile=W.IntSlider(value=_edge_val(), min=0, max=len(Xva) - 1, description="Tile"),
-    scenario=W.Dropdown(options=["Real burn outline", "No fire", "Draw your own fire"], description="Scenario"),
+    tile=W.IntSlider(value=_DEMO_PICK, min=0, max=len(Xva) - 1, description="Tile"),
+    scenario=W.Dropdown(options=["Traced burn outline", "No fire", "Draw your own fire"], description="Scenario"),
     center_x=W.FloatSlider(value=0.5, min=0, max=1, step=0.05, description="Fire x"),
     center_y=W.FloatSlider(value=0.5, min=0, max=1, step=0.05, description="Fire y"),
     radius=W.FloatSlider(value=0.3, min=0.05, max=0.7, step=0.05, description="Fire size"))
 display(W.VBox([W.HBox([_ui["tile"], _ui["scenario"]]), W.HBox([_ui["center_x"], _ui["center_y"], _ui["radius"]])]),
         W.interactive_output(live_demo, _ui))
 if TEST_MODE:
-    for sc in ("Real burn outline", "No fire", "Draw your own fire"):
+    for sc in ("Traced burn outline", "No fire", "Draw your own fire"):
         live_demo(_most_burned_val(), sc, 0.3, 0.6, 0.25)
 """)
 
 form_code(r"""
-#@title Best results so far (hand-picked)
+#@title Selected examples (hand-picked best cases)
 def best_tiles(X, Y, V, k, min_burn=0.2):
     rows = []
     with torch.no_grad():
@@ -1188,12 +1226,13 @@ def gallery(k=4):
         for r, (g, X, Y, imp, i) in enumerate(picks):
             x = X[i:i+1].to(device)
             ax[r, 0].imshow(show(x)); ax[r, 0].contour(x[0, 6].cpu(), levels=[0.5], colors="yellow")
-            ax[r, 0].set_title(f"{g} #{i}: before + outline", fontsize=12)
-            ax[r, 1].imshow(show(DEMO_MODEL(x))); ax[r, 1].set_title(f"SYNTHETIC: error {imp:.0%} lower than copying", fontsize=12)
-            ax[r, 2].imshow(show(Y[i:i+1])); ax[r, 2].set_title("Real after", fontsize=12)
+            ax[r, 0].set_title(f"SELECTED best case {r + 1}: {g} #{i}\nbefore + outline", fontsize=12)
+            ax[r, 1].imshow(show(DEMO_MODEL(x))); ax[r, 1].set_title(f"SYNTHETIC: error inside outline\n{imp:.0%} lower than copying", fontsize=12)
+            when = "Oct 21, 2020" if g.startswith("Pine Gulch") else "following summer"
+            ax[r, 2].imshow(show(Y[i:i+1])); ax[r, 2].set_title(f"Real after ({when})", fontsize=12)
     _off(ax)
-    fig.suptitle("Best results so far: the tiles where Anvil beat copying by the most\n"
-                 "(hand-picked; see the training and unseen-fire slides for the averages)", fontsize=14)
+    fig.suptitle("SELECTED EXAMPLES, not typical: the tiles where Anvil beat copying by the most\n"
+                 "(ranked by score and hand-picked; the averages are on the baseline slide)", fontsize=14)
     plt.tight_layout(rect=(0, 0, 1, 0.97)); plt.show()
 
 gallery()

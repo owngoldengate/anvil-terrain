@@ -2,9 +2,9 @@
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/owngoldengate/anvil-terrain/blob/main/Anvil_Terrain.ipynb)
 
-**Anvil Terrain** is a small generative model, trained from scratch, that predicts what a landscape
-will look like from space after a wildfire. You give it a Sentinel-2 satellite image from before
-the fire, an outline of where the fire burns, and the shape of the land (elevation, slope, which
+**Anvil Terrain** is a small generative model, trained from scratch, that generates what a landscape
+could look like from space a few weeks after a wildfire, given where the fire was. You give it a Sentinel-2 satellite image from before
+the fire, an outline of the fire area, and the shape of the land (elevation, slope, which
 way slopes face). It produces a synthetic "after" image.
 
 It is a class project for a generative AI course by Owen McMahon. Claude (Anthropic) and ChatGPT/Codex
@@ -20,7 +20,7 @@ services and no accounts beyond Google. It:
 2. walks through every step: copy-the-input baseline, overfitting one tile, training a small U-Net,
    comparing early and late outputs,
 3. saves checkpoints to your own Google Drive so training can resume after a disconnect,
-4. ends with a presentation section: slides, a live "draw your own fire" demo and a results gallery.
+4. ends with a presentation section: slides, a live "draw your own fire" demo and a gallery of selected (best-case) examples.
 
 The 2020 Cameron Peak fire is held out as the final test the model never sees during training.
 
@@ -33,21 +33,56 @@ Nothing is sent anywhere else.
   infrared), the burn outline, relative elevation, slope, northness, and pre-fire vegetation (NDVI).
 - **Model:** a three-level U-Net (about 24 base channels) that predicts the *change* from the
   before image, so an untrained model starts out as "copy the input."
-- **Training:** an L1 loss that weights burned pixels ×3, with a cosine learning-rate schedule.
-  The best checkpoint is chosen on a held-out validation strip. Augmentation (180° turns and
+- **Training:** an L1 loss that weights pixels inside the burn outline ×3, with a cosine learning-rate schedule.
+  The checkpoint is chosen on a held-out validation strip, so that strip's score is not an independent test. Augmentation (180° turns and
   east-west flips) keeps the "northness" input physically correct.
 
-## Results so far (Pine Gulch validation strip, mean absolute error, lower is better)
+## Results so far
 
-| Model | Overall | Inside burn | Outside burn |
+There are two separate results, and their numbers should not be compared with each other.
+
+### 1. Pine Gulch checkpoint (the model in the notebook and demo)
+
+Mean absolute error on the Pine Gulch **validation strip**, in the notebook's scaled reflectance
+units (lower is better). These tiles were never trained on, but the same validation score was used
+to **choose the checkpoint** (early stopping). That makes the numbers somewhat optimistic: they are
+not an independent test. The independent test is the held-out 2020 Cameron Peak fire, which has not
+been run yet.
+
+| Model | Overall | Inside outline | Outside outline |
 |---|---|---|---|
 | Copy the before image (baseline) | 0.0566 | 0.0767 | 0.0211 |
-| Anvil Terrain v2 (best checkpoint, step 1050) | 0.0337 | 0.0429 | 0.0174 |
-| Anvil Terrain v3 (best checkpoint, step 700) | **0.0340** | — | — |
+| Anvil Terrain v2 (checkpoint chosen at step 1050) | 0.0337 | 0.0429 | 0.0174 |
+| Anvil Terrain v3 (checkpoint chosen at step 700) | **0.0340** | — | — |
 
-Version 3 fixes a data-augmentation bug: rotating a tile used to scramble the "northness" terrain input.
-It scores about the same as v2, which shows the fix didn't cost any accuracy and that the v3 number
-comes from physically correct inputs. Both versions cut the copy baseline's error by about 40%.
+- **Inside/outside the outline** means membership in a smoothed burn outline (about 100 m detail),
+  not burned/unburned pixels. The outline includes unburned patches.
+- **"After"** is the Sentinel-2 scene of 21 October 2020, about four weeks after containment
+  (23 September 2020). It shows early post-fire condition, not the day of burning and not
+  following-summer recovery.
+- Version 3 fixes a data-augmentation bug: rotating a tile used to scramble the "northness" terrain
+  input. It scores about the same as v2.
+
+### 2. Five-fire pilot (separate experiment, separate model)
+
+An independent multi-fire experiment (run by the ChatGPT/Codex side of the project) on five
+*other* development fires, using leave-one-fire-out folds. Pine Gulch is not one of the five, and
+this is not the notebook's checkpoint: it is a multi-fire Terrain U-Net trained for a fixed
+50 updates. Latest follow-up: five new 2.56 km sites, 13–38 km from the original sites, on the same
+five fires and image dates. Scores are the equal-weight mean over fires (lower is better).
+
+| Method | Six-band reflectance MAE | dNBR MAE |
+|---|---|---|
+| Copy the before image | 0.02906 | 0.21635 |
+| **Regional median comparator** | **0.02592** | **0.16376** |
+| Vegetation-stratified change estimator | 0.02599 | 0.16389 |
+| Multi-fire Terrain U-Net (fixed 50 updates) | 0.02755 | 0.19320 |
+
+On these new sites, a simple regional median beats the multi-fire U-Net on both measures, and the
+vegetation-stratified estimator nearly ties it. The U-Net beats copying, but it doesn't yet beat a
+simple regional comparator. The pilot's after-image dates come from its own fire manifest, not the
+Pine Gulch four-week scene.
+
 See [docs/notes](docs/notes) for details.
 
 ## Repository layout
