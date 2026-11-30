@@ -1088,7 +1088,7 @@ def slide_limits():
     fig = plt.figure(figsize=(14, 6)); _blank(fig)
     lines = ["Every Anvil image is SYNTHETIC: a visualization, not a forecast.",
              "It is conditional: someone has to say where the fire burns.",
-             "It knows nothing about wind, fuel, slope or weather.",
+             "It sees the terrain (elevation, slope, which way slopes face) but not wind, fuel or weather.",
              "Trained on one fire so far (Pine Gulch: grass, sage, pinyon-juniper)."]
     ev = RUN_DIR / "unseen_eval.json"
     if ev.exists():
