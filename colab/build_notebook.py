@@ -1040,6 +1040,34 @@ def slide_training():
 def _most_burned_val():
     return int(torch.argmax(Xva[:, 6].mean(dim=(1, 2))))
 
+def _edge_val():
+    # a validation tile that is only partly burned (so the fire edge is visible) and where
+    # Anvil beats copying by the most inside the burn; falls back to the most half-burned tile
+    share = Xva[:, 6].mean(dim=(1, 2))
+    fallback = int(torch.argmin((share - 0.5).abs()))
+    picks = [i for i in range(len(Xva)) if 0.2 <= float(share[i]) <= 0.8]
+    if DEMO_MODEL is None or not picks:
+        return fallback
+    best, best_gain = fallback, -1e9
+    with torch.no_grad():
+        for i in picks:
+            x, y, v = Xva[i:i+1].to(device), Yva[i:i+1].to(device), Vva[i:i+1].to(device); b = x[:, 6:7]
+            c = float(masked_l1(copy_baseline(x), y, v, b))
+            if c > 0:
+                gain = 1 - float(masked_l1(DEMO_MODEL(x), y, v, b)) / c
+                if gain > best_gain:
+                    best, best_gain = i, gain
+    return best
+
+def _show_scenario(ax, x, mask):
+    # before image with the scenario drawn as a see-through yellow fill plus its edge
+    m = mask.float().cpu().numpy()
+    ax.imshow(show(x))
+    ax.imshow(np.dstack([np.ones_like(m), np.ones_like(m) * 0.85, np.zeros_like(m), 0.28 * m]))
+    if 0 < m.mean() < 1:
+        ax.contour(m, levels=[0.5], colors="yellow", linewidths=2)
+    return f"{100 * m.mean():.0f}% of tile burned"
+
 def slide_early_late():
     if DEMO_MODEL is None:
         return _needs_model()
@@ -1110,8 +1138,8 @@ def live_demo(tile=0, scenario="Real burn outline", center_x=0.5, center_y=0.5, 
         out = DEMO_MODEL(x.to(device)).cpu()
     change = (out[0, :6] - x[0, :6]).abs().mean(0)
     fig, ax = plt.subplots(1, 4, figsize=(18, 5))
-    ax[0].imshow(show(x)); ax[0].contour(x[0, 6], levels=[0.5], colors="yellow", linewidths=2)
-    ax[0].set_title("Before + scenario (yellow)", fontsize=13)
+    share = _show_scenario(ax[0], x, x[0, 6])
+    ax[0].set_title(f"Before + scenario (yellow)\n{share}", fontsize=13)
     ax[1].imshow(show(out)); ax[1].set_title("Anvil's after image\nSYNTHETIC", fontsize=13)
     ax[2].imshow(change, cmap="magma", vmin=0, vmax=max(0.02, float(change.quantile(0.99))))
     ax[2].set_title("Where Anvil changed the image\n(brighter = bigger change)", fontsize=13)
@@ -1120,7 +1148,7 @@ def live_demo(tile=0, scenario="Real burn outline", center_x=0.5, center_y=0.5, 
     _off(ax); plt.tight_layout(); plt.show()
 
 _ui = dict(
-    tile=W.IntSlider(value=_most_burned_val(), min=0, max=len(Xva) - 1, description="Tile"),
+    tile=W.IntSlider(value=_edge_val(), min=0, max=len(Xva) - 1, description="Tile"),
     scenario=W.Dropdown(options=["Real burn outline", "No fire", "Draw your own fire"], description="Scenario"),
     center_x=W.FloatSlider(value=0.5, min=0, max=1, step=0.05, description="Fire x"),
     center_y=W.FloatSlider(value=0.5, min=0, max=1, step=0.05, description="Fire y"),
