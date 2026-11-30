@@ -46,8 +46,7 @@ There are two separate results, and their numbers should not be compared with ea
 Mean absolute error on the Pine Gulch **validation strip**, in the notebook's scaled reflectance
 units (lower is better). These tiles were never trained on, but the same validation score was used
 to **choose the checkpoint** (early stopping). That makes the numbers somewhat optimistic: they are
-not an independent test. The independent test is the held-out 2020 Cameron Peak fire, which has not
-been run yet.
+not an independent test. The independent test is the held-out 2020 Cameron Peak fire.
 
 | Model | Overall | Inside outline | Outside outline |
 |---|---|---|---|
@@ -80,8 +79,8 @@ five fires and image dates. Scores are the equal-weight mean over fires (lower i
 
 On these new sites, a simple regional median beats the multi-fire U-Net on both measures, and the
 vegetation-stratified estimator nearly ties it. The U-Net beats copying, but it doesn't yet beat a
-simple regional comparator. The pilot's after-image dates come from its own fire manifest, not the
-Pine Gulch four-week scene.
+simple regional comparator. The pilot predicts July 2021 from July 2019, so its "after" is the following
+summer (recovery, weather and water levels included), not the Pine Gulch four-week scene.
 
 See [docs/notes](docs/notes) for details.
 
