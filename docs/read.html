@@ -176,7 +176,7 @@
       the code. The <a href="https://github.com/owngoldengate/anvil-terrain">code, notebook and notes are on GitHub</a>.</p>
   </div>
 </section>
-</main>
+<section><h2>What changed with 15 fires?</h2><p>Four sites per fire. We trained from scratch on 12 fires for 300 updates and evaluated on the remaining three.</p><table class="scores"><caption>Normalized six-band mean absolute error · lower is better</caption><thead><tr><th>Held-out fire</th><th>Copy</th><th>Regional median</th><th>U-Net</th></tr></thead><tbody><tr><th>Woodhead</th><td>0.03560</td><td>0.02623</td><td>0.02536</td></tr><tr><th>Dolan</th><td>0.08653</td><td>0.07298</td><td>0.07267</td></tr><tr><th>Holiday Farm</th><td>0.04525</td><td>0.04297</td><td>0.04754</td></tr><tr><th>Equal-Fire Mean</th><td>0.05579</td><td>0.04739</td><td>0.04852</td></tr></tbody></table><p>The U-Net edged ahead on Woodhead and Dolan. Its larger error on Holiday Farm gave the regional median the lowest average.</p></section></main>
 
 <footer>
   <p>Imagery: Copernicus Sentinel-2 via Element 84 Earth Search. Elevation: Copernicus GLO-30 DEM
