@@ -97,5 +97,5 @@
     list.appendChild(el);
   });
 
-  window.mountAnvilDemo(data);
+
 })();

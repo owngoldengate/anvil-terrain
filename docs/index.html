@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Anvil Terrain: teaching a small model what a burn scar looks like</title>
-<meta name="description" content="A class presentation: a small neural network, trained from scratch on Sentinel-2 imagery of the 2020 Pine Gulch fire, and how it was built. Includes a live in-browser demo.">
+<meta name="description" content="A class presentation: a small neural network, trained from scratch on Sentinel-2 imagery of the 2020 Pine Gulch fire, and how it was built.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -184,7 +184,7 @@
       <li><strong>Cause:</strong> Sentinel-2 values come with a brightness offset. Newer files already have it applied; we applied it a second time.</li>
       <li><strong>Who caught it:</strong> ChatGPT tracked down the cause after the images came out too dark.</li>
       <li><strong>Fix:</strong> corrected the code and re-downloaded everything. Every score from before the fix was thrown out.</li>
-      <li><strong>Follow-up:</strong> an old model trained on dark data showed up in the demo, so every model now carries a fingerprint of its training data and mismatches are refused.</li>
+      <li><strong>Follow-up:</strong> an old model trained on dark data appeared during evaluation, so every model now carries a fingerprint of its training data and mismatches are refused.</li>
     </ul>
     <p class="lesson">Lesson: data bugs don't crash. The code ran and the numbers looked plausible; looking at the pictures caught it.</p>
   </div>
@@ -224,7 +224,7 @@
         <tr><td>2. Terrain upgrade</td><td>11 inputs (elevation, slope, slope direction, greenness), bigger model, 4,000 steps</td><td>Terrain changes how burned ground looks</td><td>0.0394</td></tr>
         <tr><td>3. Train less</td><td>Same model, 2,000 steps, final weights</td><td>Revision 2 was memorizing the training tiles</td><td>0.0359</td></tr>
         <tr class="win"><td>4. Keep the best checkpoint</td><td>Use the step with the lowest validation error (1,050)</td><td>Stop before overfitting</td><td>0.0337</td></tr>
-        <tr class="win"><td>5. Rotation fix (demo model)</td><td>Only direction-safe rotations; best step 700</td><td>Rotations mislabeled slope direction</td><td>0.0340</td></tr>
+        <tr class="win"><td>5. Rotation fix (Pine Gulch model)</td><td>Only direction-safe rotations; best step 700</td><td>Rotations mislabeled slope direction</td><td>0.0340</td></tr>
       </tbody>
     </table>
     <ul class="points">
@@ -234,7 +234,7 @@
   <aside class="notes">Here's every revision with its reason and score, all on the same 48 tiles. The first model got 0.0385.
     Adding terrain made it worse at first, 0.0394, because the bigger model memorized this one fire. Training for less
     time helped, 0.0359, and keeping the best checkpoint got 0.0337. Fixing the rotation bug landed at 0.0340, which is
-    the model in the demo, about 40% below copying.</aside>
+    the selected Pine Gulch checkpoint, about 40% below copying.</aside>
 </section>
 
 <!-- 11 -->
@@ -256,7 +256,7 @@
           <rect x="250" y="130" width="287.2" height="26" fill="#9aa6ab"/><text x="545.2" y="149">0.0359</text>
           <text x="240" y="199" text-anchor="end">4. keep the best checkpoint</text>
           <rect x="250" y="180" width="269.6" height="26" fill="#557a46"/><text x="527.6" y="199">0.0337</text>
-          <text x="240" y="249" text-anchor="end">5. rotation fix (demo model)</text>
+          <text x="240" y="249" text-anchor="end">5. rotation fix (Pine Gulch model)</text>
           <rect x="250" y="230" width="272.0" height="26" fill="#22313a"/><text x="530.0" y="249" font-weight="600">0.0340</text>
           <text x="240" y="305" text-anchor="end" fill="#56626a" font-size="16">error on 48 tiles, lower is better</text>
         </g>
@@ -266,7 +266,7 @@
   </div>
   <aside class="notes">The same numbers as a picture. The dashed line is copying the before image; every version is well
     below it. The interesting part is revision 2: more inputs made it worse until we stopped training at the right time.
-    The demo model is the dark bar, about 40% below copying.</aside>
+    The Pine Gulch model is the dark bar, about 40% below copying.</aside>
 </section>
 
 <!-- 13 -->
@@ -277,7 +277,7 @@
   </div>
   <aside class="notes">Training takes about two minutes on a free Colab GPU: 2,000 steps, each showing the model 16 tiles.
     The blue line is error on tiles it never trained on. It's lowest at step 700 and then creeps back up. That's
-    overfitting: it keeps getting better at its training tiles but worse at new ones. So the demo uses the step-700
+    overfitting: it keeps getting better at its training tiles but worse at new ones. So evaluation uses the step-700
     version.</aside>
 </section>
 
@@ -306,51 +306,7 @@
 </section>
 
 <!-- 16 -->
-<section class="slide slide-demo" data-kind="result" aria-label="Live demo">
-  <div class="slide-inner">
-    <h2 id="demo-h">Live demo: draw your own fire</h2>
-    <div class="demo-start" id="demo-start">
-      <ul class="points">
-        <li>The trained model runs right here in the browser; nothing is sent anywhere.</li>
-        <li>Pick a tile it never trained on, then tell it where the fire was.</li>
-        <li>Try the real outline, no fire, and a fire you place yourself.</li>
-      </ul>
-      <button type="button" class="button" id="demo-go">Start the demo</button>
-      <p class="small">Downloads about 20 MB the first time.</p>
-    </div>
-    <div class="demo" id="demo-ui" hidden>
-      <div class="demo-controls">
-        <fieldset>
-          <legend>Tile</legend>
-          <div class="tile-strip" id="tile-strip" role="radiogroup" aria-label="Validation tiles"></div>
-          <p class="small" id="tile-note"></p>
-        </fieldset>
-        <fieldset>
-          <legend>Where was the fire?</legend>
-          <label><input type="radio" name="scn" value="traced" checked> The real traced outline</label>
-          <label><input type="radio" name="scn" value="none"> No fire</label>
-          <label><input type="radio" name="scn" value="draw"> My own fire (click the first picture)</label>
-          <label class="size">Fire size <input type="range" id="fire-r" min="0.08" max="0.6" step="0.02" value="0.3" disabled></label>
-        </fieldset>
-      </div>
-      <div class="panels">
-        <figure><canvas id="c-before" width="128" height="128" aria-label="Before the fire with the outline you chose in yellow"></canvas>
-          <figcaption>Before, with the outline<br><span id="share" class="small"></span></figcaption></figure>
-        <figure><canvas id="c-anvil" width="128" height="128" aria-label="Anvil's synthetic after image"></canvas>
-          <figcaption>Anvil's after image<br><span class="small">synthetic</span></figcaption></figure>
-        <figure><canvas id="c-change" width="128" height="128" aria-label="Map of how much Anvil changed each pixel"></canvas>
-          <figcaption>Where it changed things<br><span class="small">brighter means more change</span></figcaption></figure>
-        <figure><img id="i-real" alt="The real satellite image, October 21, 2020" width="128" height="128">
-          <figcaption>The real after image<br><span class="small" id="real-note">Oct 21, 2020</span></figcaption></figure>
-      </div>
-      <p class="small status" id="demo-status" aria-live="polite"></p>
-    </div>
-  </div>
-  <aside class="notes">Let's try it. Start with the real outline: the model darkens what's inside and leaves the rest alone.
-    Switch to "No fire": the output stays close to the before image, which shows it's listening to the outline rather
-    than memorizing answers. Then click the first picture to place a fire that never happened. The rightmost picture is
-    always the real image.</aside>
-</section>
+
 
 <!-- 17 -->
 <section class="slide" data-kind="result" aria-label="Best cases">
@@ -414,7 +370,7 @@
     <img class="plate" src="assets/slides/slide_8.png" alt="Every Anvil image is synthetic; it is conditional; it sees terrain but not wind, fuel or weather; trained on one fire; its after is about four weeks after containment; scores also chose the checkpoint; a held-out fire, Cameron Peak, is kept separate.">
   </div>
   <aside class="notes">To sum up the limits: every image is synthetic, a picture of a scenario someone chose, not a
-    forecast. It knows the terrain but not wind, fuel or weather. The live demo checkpoint was trained on Pine Gulch. The 15-fire experiment used a separate checkpoint.
+    forecast. It knows the terrain but not wind, fuel or weather. The Pine Gulch checkpoint was trained on Pine Gulch. The 15-fire experiment used a separate checkpoint.
     And the "after" is a few weeks after the fire, not long-term recovery.</aside>
 </section>
 
@@ -443,8 +399,7 @@
   </div>
   <aside class="notes">My biggest lessons: start with a dumb baseline, look at your data, and treat AI help like a
     teammate whose work you still check. Both bugs were caught by looking, not by the loss curve. Next is the real
-    final exam on the hidden fire, then repeating the 15-fire comparison, and the goal of beating that simple regional rule. Thanks,
-    and you can try the demo yourself from the link. Questions?</aside>
+    final exam on the hidden fire, then repeating the 15-fire comparison, and the goal of beating that simple regional rule. Thanks. Questions?</aside>
 </section>
 </main>
 
@@ -458,7 +413,7 @@
   <button type="button" id="next" aria-label="Next slide">Next</button>
 </nav>
 
-<script src="assets/demo.js" defer></script>
+
 <script src="assets/deck.js" defer></script>
 </body>
 </html>
