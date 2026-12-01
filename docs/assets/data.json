@@ -1,0 +1,189 @@
+{
+ "hero": {
+  "id": 24,
+  "inside_share": 0.785888671875
+ },
+ "tile_px": 128,
+ "best_step": 700,
+ "val": {
+  "all": 0.034016451694294646,
+  "inside_burn": 0.04334632618578705,
+  "outside_burn": 0.01750821967271788
+ },
+ "copy_val": {
+  "all": 0.05663987994099291,
+  "inside_burn": 0.07672055889681421,
+  "outside_burn": 0.02110920075352573
+ },
+ "n_val_tiles": 48,
+ "slides": [
+  {
+   "src": "assets/slides/slide_1.png",
+   "alt": "Can a model learn what a burned landscape looks like? Before (Oct 2019) and after (Oct 21, 2020) images of the Pine Gulch fire area."
+  },
+  {
+   "src": "assets/slides/slide_2.png",
+   "alt": "Infrared makes the burn obvious: natural color, infrared false color, and the drop in a burn index between the two dates."
+  },
+  {
+   "src": "assets/slides/slide_3.png",
+   "alt": "The task, conditional synthesis: inputs are the before image and the burn outline plus terrain; the target is the real image about four weeks after containment."
+  },
+  {
+   "src": "assets/slides/slide_4.png",
+   "alt": "The model: a small U-Net built from scratch, about a million weights starting from random values."
+  },
+  {
+   "src": "assets/slides/slide_5.png",
+   "alt": "The bar to beat: error of copying the before image versus Anvil, inside and outside the outline, on Pine Gulch validation tiles that also chose the checkpoint."
+  },
+  {
+   "src": "assets/slides/slide_6.png",
+   "alt": "Training curve: validation error over 2,000 steps, lowest at step 700; the copy baseline shown as a dashed line."
+  },
+  {
+   "src": "assets/slides/slide_7.png",
+   "alt": "What the model learns over time: a selected validation tile before, early in training, after training, and the real after image."
+  },
+  {
+   "src": "assets/slides/slide_8.png",
+   "alt": "What Anvil can and can't do: every image is synthetic; it is conditional; it sees terrain but not wind, fuel or weather; trained on one fire; its after is about four weeks after containment; scores also chose the checkpoint."
+  },
+  {
+   "src": "assets/slides/slide_9.png",
+   "alt": "Live demo next, then selected examples."
+  }
+ ],
+ "examples": [
+  {
+   "id": 29,
+   "whole_tile_inside": true,
+   "gain": 0.596539605847742,
+   "before": "assets/examples/ex1_before_outline.png",
+   "anvil": "assets/examples/ex1_anvil.png",
+   "real": "assets/examples/ex1_real.png"
+  },
+  {
+   "id": 23,
+   "whole_tile_inside": true,
+   "gain": 0.5777504813851629,
+   "before": "assets/examples/ex2_before_outline.png",
+   "anvil": "assets/examples/ex2_anvil.png",
+   "real": "assets/examples/ex2_real.png"
+  },
+  {
+   "id": 19,
+   "whole_tile_inside": true,
+   "gain": 0.575058436303855,
+   "before": "assets/examples/ex3_before_outline.png",
+   "anvil": "assets/examples/ex3_anvil.png",
+   "real": "assets/examples/ex3_real.png"
+  },
+  {
+   "id": 26,
+   "whole_tile_inside": true,
+   "gain": 0.5507565098366395,
+   "before": "assets/examples/ex4_before_outline.png",
+   "anvil": "assets/examples/ex4_anvil.png",
+   "real": "assets/examples/ex4_real.png"
+  }
+ ],
+ "tiles": [
+  {
+   "id": 24,
+   "selected": true,
+   "inside_share": 0.785888671875,
+   "src": "assets/tiles/t24.f16",
+   "ref": "assets/tiles/t24_ref.f16",
+   "real": "assets/tiles/t24_real.png"
+  },
+  {
+   "id": 36,
+   "selected": false,
+   "inside_share": 0.0,
+   "src": "assets/tiles/t36.f16",
+   "ref": "assets/tiles/t36_ref.f16",
+   "real": "assets/tiles/t36_real.png"
+  },
+  {
+   "id": 42,
+   "selected": false,
+   "inside_share": 0.0,
+   "src": "assets/tiles/t42.f16",
+   "ref": "assets/tiles/t42_ref.f16",
+   "real": "assets/tiles/t42_real.png"
+  },
+  {
+   "id": 46,
+   "selected": false,
+   "inside_share": 0.0,
+   "src": "assets/tiles/t46.f16",
+   "ref": "assets/tiles/t46_ref.f16",
+   "real": "assets/tiles/t46_real.png"
+  },
+  {
+   "id": 38,
+   "selected": false,
+   "inside_share": 0.101318359375,
+   "src": "assets/tiles/t38.f16",
+   "ref": "assets/tiles/t38_ref.f16",
+   "real": "assets/tiles/t38_real.png"
+  },
+  {
+   "id": 0,
+   "selected": false,
+   "inside_share": 0.84375,
+   "src": "assets/tiles/t0.f16",
+   "ref": "assets/tiles/t0_ref.f16",
+   "real": "assets/tiles/t0_real.png"
+  },
+  {
+   "id": 4,
+   "selected": false,
+   "inside_share": 1.0,
+   "src": "assets/tiles/t4.f16",
+   "ref": "assets/tiles/t4_ref.f16",
+   "real": "assets/tiles/t4_real.png"
+  },
+  {
+   "id": 8,
+   "selected": false,
+   "inside_share": 1.0,
+   "src": "assets/tiles/t8.f16",
+   "ref": "assets/tiles/t8_ref.f16",
+   "real": "assets/tiles/t8_real.png"
+  },
+  {
+   "id": 13,
+   "selected": false,
+   "inside_share": 1.0,
+   "src": "assets/tiles/t13.f16",
+   "ref": "assets/tiles/t13_ref.f16",
+   "real": "assets/tiles/t13_real.png"
+  },
+  {
+   "id": 18,
+   "selected": false,
+   "inside_share": 1.0,
+   "src": "assets/tiles/t18.f16",
+   "ref": "assets/tiles/t18_ref.f16",
+   "real": "assets/tiles/t18_real.png"
+  },
+  {
+   "id": 22,
+   "selected": false,
+   "inside_share": 1.0,
+   "src": "assets/tiles/t22.f16",
+   "ref": "assets/tiles/t22_ref.f16",
+   "real": "assets/tiles/t22_real.png"
+  },
+  {
+   "id": 29,
+   "selected": false,
+   "inside_share": 1.0,
+   "src": "assets/tiles/t29.f16",
+   "ref": "assets/tiles/t29_ref.f16",
+   "real": "assets/tiles/t29_real.png"
+  }
+ ]
+}

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anvil Terrain: a model that learned what a burn scar looks like</title>
+<meta name="description" content="A small neural network, trained from scratch on Sentinel-2 imagery of the 2020 Pine Gulch fire, that generates what a landscape looked like weeks after burning. Try it in your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="mark" href="#">Anvil Terrain</a>
+  <nav aria-label="Sections">
+    <a href="#slides">Slides</a>
+    <a href="#demo">Try it</a>
+    <a href="#examples">Best cases</a>
+    <a href="#numbers">The numbers</a>
+    <a href="https://github.com/owngoldengate/anvil-terrain">Code</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero" aria-labelledby="title">
+  <div class="hero-text">
+    <h1 id="title">Anvil Terrain</h1>
+    <p class="lede">A small neural network, trained from scratch, that learned what a western
+      Colorado hillside looked like from space about four weeks after the 2020 Pine Gulch fire.</p>
+    <p>Give it a satellite image from before a fire, an outline of where the fire was, and the shape
+      of the land. It paints a <strong>synthetic</strong> "after" image. Drag across the picture to
+      compare.</p>
+    <p class="hero-links">
+      <a class="button" href="#demo">Try it in your browser</a>
+      <a class="button quiet" href="https://colab.research.google.com/github/owngoldengate/anvil-terrain/blob/main/Anvil_Terrain.ipynb">Open the notebook in Colab</a>
+    </p>
+  </div>
+  <figure class="wipe" id="wipe" aria-label="Before image and Anvil's synthetic after image, compared with a slider">
+    <div class="wipe-frame">
+      <img src="assets/examples/hero_anvil.png" alt="Anvil's synthetic after image of the same tile: the slopes inside the outline are darker and browner" class="wipe-after">
+      <div class="wipe-before-clip">
+        <img src="assets/examples/hero_before_outline.png" alt="Before the fire, October 2019, with the fire outline in yellow" class="wipe-before">
+      </div>
+      <div class="wipe-handle" aria-hidden="true"></div>
+      <span class="wipe-tag left">Before, Oct 2019</span>
+      <span class="wipe-tag right">Anvil, synthetic</span>
+    </div>
+    <input type="range" min="0" max="100" value="50" class="wipe-range" aria-label="Move the divider between before and synthetic after">
+    <figcaption>Pine Gulch tile <span data-hero-id></span>, which the model never trained on. It was hand-picked as a
+      best case: the partly outlined tile where Anvil does best. <span data-hero-share></span> of it is inside the fire outline (yellow).</figcaption>
+  </figure>
+</section>
+
+<section id="slides" class="band" aria-labelledby="slides-h">
+  <h2 id="slides-h">The talk, in nine slides</h2>
+  <div class="deck" tabindex="0" aria-roledescription="slide viewer" aria-label="Slides. Use the left and right arrow keys to move.">
+    <div class="deck-stage"><img id="slide-img" src="assets/slides/slide_1.png" alt=""></div>
+    <div class="deck-controls">
+      <button type="button" id="slide-prev" aria-label="Previous slide">Back</button>
+      <span id="slide-count" aria-live="polite">Slide 1 of 9</span>
+      <button type="button" id="slide-next" aria-label="Next slide">Next</button>
+    </div>
+    <p class="deck-note" id="slide-note"></p>
+  </div>
+</section>
+
+<section id="demo" aria-labelledby="demo-h">
+  <h2 id="demo-h">Try it</h2>
+  <p class="measure">The trained model runs right here in your browser; nothing is sent anywhere. Pick a tile
+    of Pine Gulch that the model never trained on, then tell it where the fire was: the real traced
+    outline, no fire at all, or a fire you place yourself.</p>
+
+  <div class="demo-start" id="demo-start">
+    <button type="button" class="button" id="demo-go">Start the demo</button>
+    <p class="small">Downloads about 20 MB the first time (the model and the in-browser runtime).</p>
+  </div>
+
+  <div class="demo" id="demo-ui" hidden>
+    <div class="demo-controls">
+      <fieldset>
+        <legend>Tile</legend>
+        <div class="tile-strip" id="tile-strip" role="radiogroup" aria-label="Validation tiles"></div>
+        <p class="small" id="tile-note"></p>
+      </fieldset>
+      <fieldset>
+        <legend>Where was the fire?</legend>
+        <label><input type="radio" name="scn" value="traced" checked> The real traced outline</label>
+        <label><input type="radio" name="scn" value="none"> No fire</label>
+        <label><input type="radio" name="scn" value="draw"> My own fire (click the first picture to place it)</label>
+        <label class="size">Fire size <input type="range" id="fire-r" min="0.08" max="0.6" step="0.02" value="0.3" disabled></label>
+      </fieldset>
+    </div>
+    <div class="panels">
+      <figure><canvas id="c-before" width="128" height="128" aria-label="Before the fire with the outline you chose in yellow"></canvas>
+        <figcaption>Before, with the outline<br><span id="share" class="small"></span></figcaption></figure>
+      <figure><canvas id="c-anvil" width="128" height="128" aria-label="Anvil's synthetic after image"></canvas>
+        <figcaption>Anvil's after image<br><span class="small">synthetic</span></figcaption></figure>
+      <figure><canvas id="c-change" width="128" height="128" aria-label="Map of how much Anvil changed each pixel"></canvas>
+        <figcaption>Where it changed things<br><span class="small">brighter means more change</span></figcaption></figure>
+      <figure><img id="i-real" alt="The real satellite image, October 21, 2020" width="128" height="128">
+        <figcaption>The real after image<br><span class="small" id="real-note">Oct 21, 2020</span></figcaption></figure>
+    </div>
+    <p class="small status" id="demo-status" aria-live="polite"></p>
+  </div>
+  <noscript><p>The demo needs JavaScript. The slides and examples above and below work without it.</p></noscript>
+</section>
+
+<section id="examples" class="band" aria-labelledby="ex-h">
+  <h2 id="ex-h">Best cases</h2>
+  <p class="measure">These are <strong>selected</strong>: the validation tiles where Anvil beat copying the before
+    image by the most. They show what the model can do on a good day, not what it does on average.
+    For the average, see the numbers below.</p>
+  <div class="examples" id="examples-list"></div>
+</section>
+
+<section id="numbers" aria-labelledby="num-h">
+  <h2 id="num-h">The numbers, and what they don't say</h2>
+  <div class="measure">
+    <p>Scores are mean absolute error: how far the generated image is from the real one, pixel by pixel.
+      Lower is better. The bar to beat is <em>copying the before image</em>, which assumes nothing changed.</p>
+    <table class="scores">
+      <caption>Pine Gulch validation tiles (the model in the demo)</caption>
+      <thead><tr><th scope="col">Method</th><th scope="col">Whole tile</th><th scope="col">Inside the outline</th><th scope="col">Outside</th></tr></thead>
+      <tbody id="pg-rows"></tbody>
+    </table>
+    <ul class="caveats">
+      <li><strong>Not an independent test.</strong> These tiles were never trained on, but the same score
+        picked which checkpoint to keep (step 700 of 2,000), so it is somewhat optimistic.</li>
+      <li><strong>"Inside the outline" isn't "burned."</strong> The outline is a smoothed shape about 100 m
+        across, and it includes unburned patches.</li>
+      <li><strong>"After" means about four weeks after containment</strong> (October 21, 2020): early
+        post-fire ground, not the day of burning and not later recovery.</li>
+      <li><strong>One fire, one landscape</strong> (grass, sage, pinyon-juniper). A second held-out fire,
+        Cameron Peak, is kept separate from these results.</li>
+    </ul>
+
+    <h3>A separate experiment: five other fires</h3>
+    <p>A different model, trained across five other fires for a short fixed budget, was scored on new
+      sites with each fire held out in turn. Its "after" is the following summer (July 2021 from July
+      2019), so these numbers are not comparable with the table above.</p>
+    <table class="scores">
+      <caption>Five-fire pilot, new sites, equal weight per fire</caption>
+      <thead><tr><th scope="col">Method</th><th scope="col">Six-band error</th><th scope="col">Burn-index (dNBR) error</th></tr></thead>
+      <tbody>
+        <tr><td>Copy the before image</td><td>0.02906</td><td>0.21635</td></tr>
+        <tr class="win"><td>Regional median change</td><td>0.02592</td><td>0.16376</td></tr>
+        <tr><td>Vegetation-stratified change</td><td>0.02599</td><td>0.16389</td></tr>
+        <tr><td>Multi-fire U-Net (50 updates)</td><td>0.02755</td><td>0.19320</td></tr>
+      </tbody>
+    </table>
+    <p>Across fires, a simple rule (add the typical change inside and outside the outline) still beats the
+      network. That's the honest bar for the next version.</p>
+  </div>
+</section>
+
+<section id="how" class="band" aria-labelledby="how-h">
+  <h2 id="how-h">How it works</h2>
+  <div class="measure">
+    <dl class="how">
+      <dt>Data</dt><dd>Free Sentinel-2 satellite images (10 m pixels, six color and infrared bands) from
+        Element 84 Earth Search, and Copernicus 30 m elevation. No accounts or paid services.</dd>
+      <dt>Inputs</dt><dd>Eleven layers per 1.28 km tile: the six before-fire bands, the fire outline,
+        elevation, slope, which way the slope faces, and how green it was before the fire.</dd>
+      <dt>Model</dt><dd>A small U-Net with about a million weights, all starting random. It predicts the
+        change on top of the before image, so an untrained model just copies its input.</dd>
+      <dt>Training</dt><dd>2,000 steps on a free Colab GPU, about two minutes. The checkpoint with the
+        lowest validation error (step 700) is kept; after that, it starts to overfit.</dd>
+      <dt>What it can't do</dt><dd>It doesn't know wind, fuel, weather or severity, and it doesn't
+        predict where fires go. Every image it makes is a synthetic picture of a scenario someone chose.</dd>
+    </dl>
+    <p>Built by Owen McMahon for a generative AI class, with Claude and ChatGPT/Codex writing and checking
+      the code. The <a href="https://github.com/owngoldengate/anvil-terrain">code, notebook and notes are on GitHub</a>.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>Imagery: Copernicus Sentinel-2 via Element 84 Earth Search. Elevation: Copernicus GLO-30 DEM
+    (© DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the
+    European Union and ESA). Code under the MIT license.</p>
+</footer>
+
+<script src="assets/site.js" defer></script>
+</body>
+</html>

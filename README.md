@@ -2,6 +2,8 @@
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/owngoldengate/anvil-terrain/blob/main/Anvil_Terrain.ipynb)
 
+**Website (slides, live demo, best cases): https://owngoldengate.github.io/anvil-terrain/**
+
 **Anvil Terrain** is a small generative model, trained from scratch, that generates what a landscape
 could look like from space a few weeks after a wildfire, given where the fire was. You give it a Sentinel-2 satellite image from before
 the fire, an outline of the fire area, and the shape of the land (elevation, slope, which
@@ -95,6 +97,8 @@ See [docs/notes](docs/notes) for details.
 | `multifire/` | Adapter for training across several fires, with per-fire scores and leave-one-fire-out splits |
 | `docs/` | Design, plan, decision log, plain-language explainers, results notes |
 | `extras/earth_engine/` | Parked Google Earth Engine extraction draft |
+| `docs/` | The website (GitHub Pages): slides, in-browser demo, best cases, results |
+| `site/` | How the website is built: Colab export notebook, page source, assembly script |
 
 ## Run the tests locally
 
@@ -112,8 +116,9 @@ python multifire/tests/test_multifire.py
   provided under COPERNICUS by the European Union and ESA.
 - Fire perimeters: USDA Forest Service Enterprise Data Warehouse.
 
-Satellite data, caches and model weights are not stored in this repo. The notebook downloads the
-data itself.
+Training data, caches and training checkpoints are not stored in this repo; the notebook downloads the
+data itself. The website in `docs/` includes the trained model (as ONNX, 4 MB) and twelve small Pine
+Gulch validation tiles so the demo can run in the browser.
 
 ## License
 
