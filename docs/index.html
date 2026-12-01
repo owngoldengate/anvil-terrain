@@ -47,38 +47,30 @@
 <section class="slide s-dark" data-kind="process" aria-label="Why this project">
   <div class="slide-inner narrow">
     <h2>Why this project</h2>
-    <ul class="points">
-      <li><strong>The assignment:</strong> train a new generative model. I started with a brainstorm, not a topic.</li>
-      <li><strong>A checkable answer:</strong> satellites photograph the same place before and after, so every generated image can be compared with what really happened.</li>
-      <li><strong>Real-world data:</strong> I wanted the physical world, not another text or face generator.</li>
-      <li><strong>Wildfire is visible from orbit:</strong> burn scars show up clearly, especially in infrared, and the imagery is free.</li>
-      <li><strong>It fits a student budget:</strong> small enough to train from scratch on free Colab in minutes.</li>
-      <li><strong>The idea in one line:</strong> give a model the "before" and where a fire burned, and have it draw the "after."</li>
+    <ul class="points lead-points">
+      <li>Build a generative model whose output can be checked against what really happened.</li>
+      <li>Satellites photograph the same place before and after a fire.</li>
+      <li>Burn scars are visible from orbit, and the imagery is free.</li>
     </ul>
   </div>
-  <aside class="notes">Why this project? The assignment was a generative model, and I wanted one where I could check the
-    answer. Satellites give you that: the same place before and after, so every generated image can be compared with
-    reality. Wildfires are visible from orbit, the data is free, and the model is small enough to train from scratch on
-    free Colab. So: show it the before and where the fire was, and have it draw the after.</aside>
+  <aside class="notes">The assignment was to train a generative model, and I wanted one I could check. Satellites give
+    you the same place before and after, so every image the model draws can be compared with what really happened.</aside>
 </section>
 
 <!-- choices -->
 <section class="slide" data-kind="process" aria-label="Key choices and the reasons behind them">
   <div class="slide-inner narrow">
-    <h2>Key choices, and why</h2>
-    <ul class="points">
-      <li><strong>Conditional synthesis, not forecasting:</strong> I tell the model where the fire was; predicting fire spread needs wind, fuel and weather I don't have.</li>
-      <li><strong>A small U-Net instead of a diffusion model:</strong> one fire is little data, so start with the simplest model that can work and measure it properly.</li>
-      <li><strong>Train from scratch:</strong> no pretrained weights, so I can see what the model learns from this data alone.</li>
-      <li><strong>Score "copy the before image" first:</strong> a model only counts if it beats doing nothing.</li>
-      <li><strong>Hide one whole fire:</strong> tiles from the same fire look alike, so a held-out fire is the only fair final test.</li>
-      <li><strong>Free tools only:</strong> anyone in the class can rerun it.</li>
+    <h2>Key choices</h2>
+    <ul class="points lead-points">
+      <li>Picture the effect of a fire, don't forecast it.</li>
+      <li>A small U-Net, trained from scratch.</li>
+      <li>Beat "copy the before image" first.</li>
+      <li>Hide one whole fire for the final test.</li>
     </ul>
   </div>
-  <aside class="notes">These are the choices that shaped everything else. I'm not forecasting fires, just picturing burned
-    ground where I say the fire was. I picked a small U-Net over something fancier like diffusion, because with one
-    fire's worth of data the honest move is the simplest model, measured carefully. The copy baseline and the hidden
-    fire are there to keep the results honest.</aside>
+  <aside class="notes">Four choices shaped everything. I tell the model where the fire was rather than predicting it.
+    One fire is little data, so a small model trained from scratch is the honest start. Copying the before image is the
+    bar to beat, and one whole fire stays hidden as the fair final test.</aside>
 </section>
 
 <!-- 3 -->
