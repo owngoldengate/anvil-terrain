@@ -47,10 +47,10 @@ def main(export_dir: Path, out: Path, slide8: Path | None = None):
     a = out / "assets"
     for d in ("slides", "examples", "tiles", "model", "ort"):
         (a / d).mkdir(parents=True, exist_ok=True)
-    shutil.copy(HERE / "www" / "index.html", out / "index.html")
-    shutil.copy(HERE / "www" / "assets" / "site.css", a / "site.css")
-    shutil.copy(HERE / "www" / "assets" / "site.js", a / "site.js")
-    shutil.copy(HERE / "www" / "assets" / "favicon.svg", a / "favicon.svg")
+    for page in ("index.html", "read.html"):
+        shutil.copy(HERE / "www" / page, out / page)
+    for f in ("site.css", "deck.css", "site.js", "deck.js", "demo.js", "favicon.svg"):
+        shutil.copy(HERE / "www" / "assets" / f, a / f)
     (out / ".nojekyll").write_text("")
     shutil.copy(HERE / "build" / "anvil_unet.onnx", a / "model" / "anvil_unet.onnx")
     for f in ("ort.wasm.min.js", "ort-wasm-simd-threaded.wasm", "ort-wasm-simd-threaded.mjs"):

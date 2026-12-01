@@ -1,0 +1,155 @@
+/* Presentation layer. Builds on site.css (palette, type, demo, wipe, tables). */
+.deck-page { --bar: 56px; overflow: hidden; height: 100vh; height: 100dvh; }
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: 1rem; top: 1rem; z-index: 20; background: #fff; padding: 0.5rem 0.8rem; }
+
+#deck { height: calc(100dvh - var(--bar)); position: relative; }
+.slide { position: absolute; inset: 0; display: none; overflow: auto; background: var(--sheet); }
+.slide.active { display: block; }
+.slide.s-dark { background: var(--slate); color: #e6ecee; }
+.slide.s-dark h1, .slide.s-dark h2, .slide.s-dark h3 { color: #fff; }
+.slide.s-dark a { color: var(--outline); }
+
+.slide-inner { min-height: 100%; padding: clamp(1.25rem, 4vh, 3rem) clamp(1.25rem, 5vw, 4.5rem);
+  display: flex; flex-direction: column; justify-content: center; max-width: 1500px; margin: 0 auto; }
+.slide-inner.narrow { max-width: 980px; }
+.slide-inner.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; }
+.slide-inner .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem; align-items: start; }
+
+.slide h1 { font-size: clamp(3.4rem, 9vw, 7rem); font-weight: 700; margin: 0 0 0.2em; }
+.slide h2 { font-size: clamp(2rem, 4.4vw, 3.4rem); margin: 0 0 0.6em; }
+.slide .lede { font-size: clamp(1.3rem, 2.2vw, 1.75rem); line-height: 1.35; color: #fff; max-width: 26ch; }
+.slide .byline { font: 500 1.25rem/1.3 var(--display); color: var(--outline); margin-top: 1.5rem; }
+.slide .hint { font-size: 0.95rem; color: #9fb0b6; margin-top: 2.5rem; }
+.slide .big { font-size: clamp(1.15rem, 1.9vw, 1.5rem); line-height: 1.5; max-width: 52ch; }
+.slide .points, .slide .steps { font-size: clamp(1.05rem, 1.6vw, 1.3rem); line-height: 1.5; max-width: 60ch; padding-left: 1.3em; }
+.slide .points li, .slide .steps li { margin: 0.5em 0; }
+.slide .steps li::marker { font: 600 1.1em var(--display); color: var(--umber); }
+.slide.s-dark .steps li::marker { color: var(--outline); }
+.slide .lesson { border-left: 4px solid var(--outline); padding: 0.2rem 0 0.2rem 1rem; font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+  max-width: 56ch; margin-top: 1.2rem; }
+.slide .caption { font-size: 0.95rem; color: var(--muted); max-width: 90ch; margin-top: 0.8rem; }
+.slide .rules { font-size: clamp(1rem, 1.5vw, 1.2rem); max-width: 80ch; margin-top: 1.5rem; }
+
+/* the matplotlib slides from the notebook, shown as plates */
+.plate { width: 100%; max-height: calc(100dvh - var(--bar) - 9rem); object-fit: contain; object-position: left top;
+  background: #fff; border: 1px solid var(--rule); }
+
+/* title */
+.s-title .wipe-frame { max-width: min(560px, 62dvh); }
+.s-title .wipe-range, .s-title .wipe figcaption { max-width: min(560px, 62dvh); }
+
+/* team */
+.team { display: grid; grid-template-columns: 1fr 1.2fr 1fr; grid-template-rows: auto auto; gap: 1rem 1.5rem; max-width: 1150px; }
+.team > div { border: 2px solid var(--slate); border-radius: 4px; padding: 1rem 1.2rem; background: var(--paper); }
+.team h3 { font-size: 1.6rem; margin: 0 0 0.3rem; }
+.team p { margin: 0; font-size: 1.05rem; line-height: 1.45; }
+.team .me { grid-column: 2; grid-row: 1; border-color: var(--umber); }
+.team .hub { grid-column: 2; grid-row: 2; background: var(--slate); color: #e6ecee; border-color: var(--slate); }
+.team .hub h3 { color: var(--outline); }
+.team .who:nth-of-type(3) { grid-column: 1; grid-row: 2; }
+.team .who:nth-of-type(4) { grid-column: 3; grid-row: 2; }
+
+/* iteration chart */
+.iter { margin: 0; max-width: 980px; }
+.iter svg { width: 100%; height: auto; }
+
+/* demo inside a slide */
+.slide-demo .slide-inner { justify-content: flex-start; }
+.slide-demo .panels { max-width: 1200px; }
+.slide-demo .panels canvas, .slide-demo .panels img { max-height: 36dvh; width: auto; max-width: 100%; }
+.slide-demo h2 { margin-bottom: 0.4em; }
+
+/* best cases */
+.ex-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 2rem; max-width: 1200px; }
+.ex-grid .ex { gap: 0.4rem; }
+.ex-grid .ex h3 { font-size: 1.1rem; }
+.ex-grid .ex img { max-height: 24dvh; width: 100%; object-fit: cover; }
+.ex-grid .ex figcaption { display: none; }
+
+.links { display: flex; flex-wrap: wrap; gap: 0.6rem 1.4rem; margin-top: 1.8rem; font: 600 1.2rem/1.2 var(--display); }
+
+/* speaker notes */
+.notes { display: none; }
+.notes-on .slide.active .notes { display: block; position: fixed; left: 0; right: 0; bottom: var(--bar); z-index: 8;
+  max-height: 32dvh; overflow: auto; background: #fffbe6; color: var(--ink); border-top: 3px solid var(--outline);
+  padding: 0.9rem clamp(1rem, 5vw, 4.5rem); font-size: 1.05rem; line-height: 1.5; box-shadow: 0 -6px 18px rgba(34, 49, 58, 0.25); }
+
+/* control bar */
+.deck-bar { position: fixed; left: 0; right: 0; bottom: 0; height: var(--bar); z-index: 10; display: flex; align-items: center;
+  gap: 0.8rem; padding: 0 clamp(0.6rem, 2vw, 1.5rem); background: var(--slate); color: #d9e0e2; font: 500 1rem/1 var(--display); }
+.deck-bar button { font: 600 1rem/1 var(--display); padding: 0.5rem 0.9rem; border-radius: 3px; cursor: pointer;
+  border: 2px solid #6f8790; background: transparent; color: #fff; }
+.deck-bar button:hover:not(:disabled) { border-color: #fff; }
+.deck-bar button:disabled { opacity: 0.35; cursor: default; }
+.deck-bar #next { background: var(--outline); border-color: var(--outline); color: var(--ink); }
+.deck-bar button[aria-pressed="true"] { background: #fffbe6; color: var(--ink); border-color: #fffbe6; }
+.progress { flex: 1; display: flex; gap: 3px; align-items: center; height: 100%; }
+.progress span { flex: 1; height: 6px; border-radius: 1px; background: #4a5f68; cursor: pointer; }
+.progress span.k-process { background: #8c7a3c; }
+.progress span.done { background: #8fa3aa; }
+.progress span.done.k-process { background: var(--outline); }
+.progress span.now { height: 14px; background: #fff; }
+.legend { display: flex; align-items: center; gap: 0.35rem; font-size: 0.9rem; white-space: nowrap; }
+.legend i { display: inline-block; width: 14px; height: 6px; margin-left: 0.5rem; }
+.legend .k-process { background: var(--outline); }
+.legend .k-result { background: #8fa3aa; }
+#counter { white-space: nowrap; min-width: 4.5rem; text-align: center; }
+
+@media (max-width: 860px) {
+  .slide-inner.split, .slide-inner .split { grid-template-columns: 1fr; }
+  .team { grid-template-columns: 1fr; }
+  .team > div { grid-column: auto !important; grid-row: auto !important; }
+  .ex-grid { grid-template-columns: 1fr; }
+  .legend, #full-btn { display: none; }
+  .slide-inner { justify-content: flex-start; }
+}
+@media (max-width: 520px) {
+  .deck-page { --bar: 52px; }
+  .deck-bar { gap: 0.45rem; }
+  .deck-bar button { padding: 0.45rem 0.6rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .slide.active > .slide-inner { animation: enter 0.25s ease-out; }
+  @keyframes enter { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
+}
+
+/* ---- fit a 768 px projector ---- */
+.slide h2 { font-size: clamp(1.9rem, 2.2vw + 1.6vh, 3rem); margin-bottom: 0.45em; max-width: 30ch; }
+.slide-inner { padding: clamp(1rem, 3.2vh, 2.6rem) clamp(1.25rem, 5vw, 4.5rem); }
+.slide .big { font-size: clamp(1.05rem, 0.9vw + 0.9vh, 1.45rem); }
+.slide .points, .slide .steps, .slide .lesson { font-size: clamp(1rem, 0.75vw + 0.8vh, 1.28rem); }
+.slide .points li, .slide .steps li { margin: 0.35em 0; }
+/* the notebook slides carry their own title: keep ours for screen readers only */
+.slide-inner.wide > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.slide-inner.wide { justify-content: center; }
+.plate { max-height: calc(100dvh - var(--bar) - 2 * clamp(1rem, 3.2vh, 2.6rem)); width: auto; max-width: 100%; margin: 0 auto; }
+.s-title .wipe-frame, .s-title .wipe-range, .s-title .wipe figcaption { max-width: min(560px, 56dvh); }
+.s-title h1 { font-size: clamp(3.2rem, 5vw + 4vh, 7rem); }
+.iter svg { max-height: 56dvh; }
+.ex-grid .ex img { max-height: 21dvh; }
+.ex-grid { gap: 0.6rem 2rem; }
+.team p { font-size: clamp(0.95rem, 0.6vw + 0.6vh, 1.1rem); }
+.iter svg { max-height: 50dvh; }
+.ex-grid .ex img { max-height: 19dvh; }
+.ex-grid .ex h3 { font-size: 1rem; }
+.slide-demo .panels canvas, .slide-demo .panels img { max-height: 30dvh; }
+.slide-demo .panels { margin-top: 0.8rem; }
+.slide-demo fieldset { padding: 0.5rem 0.9rem 0.7rem; }
+.slide-demo .tile-strip button img { width: 46px; height: 46px; }
+.deck-page main > section.slide { padding: 0; }   /* site.css pads page sections; slides handle their own spacing */
+.plate { align-self: center; }
+.slide-inner.split.top { align-items: start; align-content: center; }
+.team ul { margin: 0.2rem 0 0; padding-left: 1.1em; font-size: clamp(0.95rem, 0.6vw + 0.6vh, 1.1rem); line-height: 1.4; }
+.team ul li { margin: 0.15em 0; }
+.points.rules { margin-top: 1.2rem; max-width: 80ch; }
+.slide .scores caption { font-size: 1.05rem; }
+.slide .scores { font-size: clamp(0.92rem, 0.55vw + 0.6vh, 1.1rem); margin: 0.6rem 0; }
+.slide .scores th, .slide .scores td { padding: 0.35rem 0.55rem; }
+.revlog { max-width: 1250px; }
+.revlog td:nth-child(2), .revlog td:nth-child(3), .revlog th:nth-child(2), .revlog th:nth-child(3) { text-align: left; }
+.revlog td:last-child { white-space: nowrap; }
+.slide-demo .demo-start .points { margin-bottom: 1rem; }
+.slide .points, .slide .steps, .slide .lesson { font-size: clamp(1.1rem, 0.8vw + 1vh, 1.4rem); }
+.slide-inner.narrow { max-width: 1080px; }
+.slide .points, .slide .steps { max-width: 64ch; }

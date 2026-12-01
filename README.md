@@ -2,7 +2,8 @@
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/owngoldengate/anvil-terrain/blob/main/Anvil_Terrain.ipynb)
 
-**Website (slides, live demo, best cases): https://owngoldengate.github.io/anvil-terrain/**
+**Presentation website (walk-through slides, my process, live demo): https://owngoldengate.github.io/anvil-terrain/**  
+Read-through version: https://owngoldengate.github.io/anvil-terrain/read.html
 
 **Anvil Terrain** is a small generative model, trained from scratch, that generates what a landscape
 could look like from space a few weeks after a wildfire, given where the fire was. You give it a Sentinel-2 satellite image from before
