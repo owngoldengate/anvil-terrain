@@ -161,3 +161,9 @@
 .slide .points, .slide .steps { max-width: 64ch; }
 .slide .points.lead-points { font-size: clamp(1.4rem, 1.3vw + 1.6vh, 2.1rem); line-height: 1.35; max-width: 36ch; }
 .slide .points.lead-points li { margin: 0.6em 0; }
+
+/* related research table */
+table.related { font-size: 0.98rem; margin-top: 0.6rem; }
+table.related td, table.related th { text-align: left; vertical-align: top; padding: 0.45rem 0.6rem; }
+table.related td:first-child { font-weight: 600; white-space: nowrap; }
+table.related td:nth-child(2) { white-space: nowrap; }

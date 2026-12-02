@@ -396,6 +396,52 @@
     earlier in the project, so it's not a perfectly untouched test.</aside>
 </section>
 
+<!-- 18c -->
+<section class="slide" data-kind="result" aria-label="How Anvil compares with published research">
+  <div class="slide-inner">
+    <h2>How this compares with published research</h2>
+    <table class="scores related">
+      <thead><tr><th scope="col">Kind of research</th><th scope="col">Example</th><th scope="col">What it does</th><th scope="col">Anvil, by comparison</th></tr></thead>
+      <tbody>
+        <tr><td>Map the burn</td><td><a href="https://doi.org/10.3390/rs12152422">Knopp 2020</a></td><td>U-Net finds burned pixels in an after image (98% accuracy)</td><td>The reverse: given the burn, draw the after image</td></tr>
+        <tr><td>Predict spread</td><td><a href="https://doi.org/10.1109/TGRS.2022.3192974">Huot 2022</a></td><td>Predicts tomorrow's fire area at 1 km, US-wide</td><td>Doesn't predict where; it's told</td></tr>
+        <tr><td>Predict severity</td><td><a href="https://doi.org/10.1071/WF22200">Wells 2023</a></td><td>Burn index (dNBR) from fuels, weather and terrain; two 2020 Colorado fires</td><td>Whole image instead of one index; no weather or fuel data</td></tr>
+        <tr><td>Generate images</td><td><a href="https://doi.org/10.1016/j.rse.2023.113522">Hu 2023</a></td><td>pix2pix turns radar into optical images; trained on 281 fires</td><td>Same image-to-image idea, but 1 fire</td></tr>
+        <tr class="win"><td>Burn-conditioned images</td><td><a href="https://doi.org/10.48550/arXiv.2604.02479">Martin 2026</a></td><td>Diffusion model paints burns from a mask; color only, 10 test tiles, no copy baseline</td><td>Closest match. Anvil adds infrared, terrain and a copy baseline</td></tr>
+      </tbody>
+    </table>
+    <p class="caption">Martin 2026 is a preprint (not yet peer-reviewed). Numbers aren't comparable across rows: different tasks and measures.</p>
+  </div>
+  <aside class="notes">To see where this fits, here are the main kinds of related research. Most wildfire deep learning maps
+    burns after they happen, like Knopp's U-Net, or predicts where a fire will spread, like Google's Next Day Wildfire
+    Spread. Anvil does neither: it's told where the fire was and draws the after picture. Predicting burn severity is close,
+    and Wells did that for two Colorado fires from the same year. Generating satellite images is the generative-AI side:
+    Hu trained pix2pix on 281 Canadian fires. The closest match is a 2026 preprint that paints burns into satellite
+    images from a mask, which is basically Anvil's task, but in color only, on ten tiles, and without comparing against
+    just copying the before image.</aside>
+</section>
+
+<!-- 18d -->
+<section class="slide" data-kind="result" aria-label="What published research says about these results">
+  <div class="slide-inner">
+    <h2>What the research says about my results</h2>
+    <ul class="points">
+      <li><strong>New fires are hard for everyone:</strong> Wells 2023 did well within a fire, but near chance on a different one. Same as my Cameron Peak result.</li>
+      <li><strong>Copying is a standard bar:</strong> forecasters call it "persistence" (<a href="https://doi.org/10.1109/CVPR52733.2024.02625">Benson 2024</a>).</li>
+      <li><strong>"Before + change" is a known design:</strong> Benson 2024 uses it too.</li>
+      <li><strong>Scale matters:</strong> Hu 2023 trained on 281 fires; Anvil on 1.</li>
+      <li><strong>What Anvil adds:</strong> terrain-aware, built from scratch, honest baselines, a held-out fire.</li>
+    </ul>
+  </div>
+  <aside class="notes">Reading the research helped me understand my own results. My final test looked disappointing, but Wells
+    saw the same thing: within one fire their model explained about half to two-thirds of the variation in burn severity,
+    but trained on one fire and tested on the other, agreement fell to about chance. Comparing against
+    "nothing changed" is standard in forecasting, where it's called persistence, and a 2024 paper found earlier deep models
+    often didn't beat simple baselines. They also use the same trick as Anvil, predicting the last image plus a change. The
+    big difference is scale: Hu trained on 281 fires, and even then their generated images made weaker severity maps than
+    real ones. So the next step, more fires, is what the research points to.</aside>
+</section>
+
 <!-- 19 -->
 <section class="slide" data-kind="result" aria-label="What Anvil can and can't do">
   <div class="slide-inner wide">
