@@ -363,15 +363,49 @@
 </section>
 
 <section class="slide" data-kind="result" aria-label="Expanded training results"><div class="slide-inner"><h2>What changed with 15 fires?</h2><p>Four sites per fire. We trained from scratch on 12 fires for 300 updates and evaluated on the remaining three.</p><table class="scores"><caption>Normalized six-band mean absolute error · lower is better</caption><thead><tr><th>Held-out fire</th><th>Copy</th><th>Regional median</th><th>U-Net</th></tr></thead><tbody><tr><th>Woodhead</th><td>0.03560</td><td>0.02623</td><td>0.02536</td></tr><tr><th>Dolan</th><td>0.08653</td><td>0.07298</td><td>0.07267</td></tr><tr><th>Holiday Farm</th><td>0.04525</td><td>0.04297</td><td>0.04754</td></tr><tr><th>Equal-Fire Mean</th><td>0.05579</td><td>0.04739</td><td>0.04852</td></tr></tbody></table><p>The U-Net edged ahead on Woodhead and Dolan. Its larger error on Holiday Farm gave the regional median the lowest average.</p></div><aside class="notes">Each fire gets one vote in the average. This was one split and one seed. To isolate the effect of more data, train both dataset sizes on the same split and schedule.</aside></section>
+<!-- 18b -->
+<section class="slide" data-kind="result" aria-label="The final test: a fire it never saw">
+  <div class="slide-inner">
+    <h2>The final test: a fire it never trained on</h2>
+    <div class="split">
+      <ul class="points">
+        <li><strong>Cameron Peak</strong> (2020, west of Fort Collins): conifer forest, kept out of training.</li>
+        <li><strong>Input:</strong> the official fire perimeter, not an outline traced from the answer.</li>
+        <li><strong>Result:</strong> <span id="cp-verdict">…</span></li>
+        <li><strong>Harder than Pine Gulch:</strong> new landscape, coarser outline, and the "after" is <span id="cp-after">the following summer</span>.</li>
+        <li><strong>Not perfectly blind:</strong> this fire was also scored earlier in the project.</li>
+      </ul>
+      <div>
+        <table class="scores">
+          <caption>Cameron Peak, <span id="cp-tiles"></span> tiles (lower is better)</caption>
+          <thead><tr><th scope="col">Method</th><th scope="col">Overall</th><th scope="col">Inside</th><th scope="col">Outside</th></tr></thead>
+          <tbody id="cp-rows"></tbody>
+        </table>
+        <div class="cp-ex" id="cp-example"></div>
+        <p class="caption" id="cp-caption"></p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">This is the real final exam: a fire the model never saw, in a different landscape. To keep it fair,
+    the model gets the official fire perimeter instead of an outline traced from the answer image. The result is basically
+    a tie with just copying the before image: a tiny bit better overall and inside the perimeter, worse outside it, and
+    better on only about a third of the tiles. So what
+    it learned on one grassland fire mostly didn't carry over to a forest a year later. That lines up with the five-fire
+    check, and it's why the next step is training on many fires. The example on the right is the middle tile, not a
+    best case. One honesty note: this fire was also scored a few times
+    earlier in the project, so it's not a perfectly untouched test.</aside>
+</section>
+
 <!-- 19 -->
 <section class="slide" data-kind="result" aria-label="What Anvil can and can't do">
   <div class="slide-inner wide">
     <h2>What Anvil can and can't do</h2>
-    <img class="plate" src="assets/slides/slide_8.png" alt="Every Anvil image is synthetic; it is conditional; it sees terrain but not wind, fuel or weather; trained on one fire; its after is about four weeks after containment; scores also chose the checkpoint; a held-out fire, Cameron Peak, is kept separate.">
+    <img class="plate" src="assets/slides/slide_8.png" alt="Every Anvil image is synthetic; it is conditional; it sees terrain but not wind, fuel or weather; trained on one fire; its after is about four weeks after containment; Pine Gulch scores also chose the checkpoint; on a new fire, Cameron Peak, it about ties with copying.">
   </div>
   <aside class="notes">To sum up the limits: every image is synthetic, a picture of a scenario someone chose, not a
     forecast. It knows the terrain but not wind, fuel or weather. The Pine Gulch checkpoint was trained on Pine Gulch. The 15-fire experiment used a separate checkpoint.
-    And the "after" is a few weeks after the fire, not long-term recovery.</aside>
+    The "after" is a few weeks after the fire, not long-term recovery. And on a new fire, Cameron Peak, it basically
+    ties with just copying the before image.</aside>
 </section>
 
 <!-- 20 -->
@@ -388,7 +422,7 @@
     <div>
       <h2>What's next</h2>
       <ul class="points">
-        <li>Document the Cameron Peak evaluation separately from model development.</li>
+        <li>Generalize: on Cameron Peak, what it learned from one grassland fire didn't carry over to a forest.</li>
         <li>Repeat the 15-fire experiment across additional whole-fire splits.</li>
         <li>Beat the simple regional rule, then try a sharper (adversarial) training goal.</li>
       </ul>
@@ -398,8 +432,8 @@
     </div>
   </div>
   <aside class="notes">My biggest lessons: start with a dumb baseline, look at your data, and treat AI help like a
-    teammate whose work you still check. Both bugs were caught by looking, not by the loss curve. Next is the real
-    final exam on the hidden fire, then repeating the 15-fire comparison, and the goal of beating that simple regional rule. Thanks. Questions?</aside>
+    teammate whose work you still check. Both bugs were caught by looking, not by the loss curve. The final exam on
+    a new fire was basically a tie, so next is repeating the 15-fire comparison, and the goal of beating that simple regional rule. Thanks. Questions?</aside>
 </section>
 </main>
 

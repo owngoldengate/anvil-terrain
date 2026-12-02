@@ -3,7 +3,8 @@
     python assemble_site.py EXPORT_DIR OUT_DIR
 
 EXPORT_DIR holds site_media.zip and site_tiles.zip from Anvil_Site_Export.ipynb.
-The Cameron Peak result in the export metadata is deliberately NOT published: it stays separate.
+Optional 4th argument: cameron_final.zip from Anvil_Final_Test.ipynb (the final test on Cameron
+Peak). Its numbers and one example tile go on the "final test" slide; without it the slide is empty.
 """
 import io, json, shutil, sys, zipfile
 from pathlib import Path
@@ -20,7 +21,7 @@ SLIDE_ALTS = [
     "The bar to beat: error of copying the before image versus Anvil, inside and outside the outline, on Pine Gulch validation tiles that also chose the checkpoint.",
     "Training curve: validation error over 2,000 steps, lowest at step 700; the copy baseline shown as a dashed line.",
     "What the model learns over time: a selected validation tile before, early in training, after training, and the real after image.",
-    "What Anvil can and can't do: every image is synthetic; it is conditional; it sees terrain but not wind, fuel or weather; trained on one fire; its after is about four weeks after containment; scores also chose the checkpoint.",
+    "What Anvil can and can't do: every image is synthetic; it is conditional; it sees terrain but not wind, fuel or weather; trained on one fire; its after is about four weeks after containment; Pine Gulch scores also chose the checkpoint; on a new fire, Cameron Peak, it about ties with copying.",
     "Live demo next, then selected examples.",
 ]
 
@@ -41,7 +42,45 @@ def outline_overlay(before_png: bytes, mask_png: bytes, tint: bool = True) -> by
     return buf.getvalue()
 
 
-def main(export_dir: Path, out: Path, slide8: Path | None = None):
+def after_label(r: dict) -> str | None:
+    import datetime as dt
+    try:
+        d = dt.date.fromisoformat(r["manifest"]["post"]["datetime"][:10])
+    except (KeyError, TypeError, ValueError):
+        return None
+    return f"the following summer ({d.strftime('%b')} {d.day}, {d.year}, about 8 months after containment)"
+
+
+def cameron_block(zpath: Path, a: Path) -> dict:
+    """Numbers and the middle-ranked example tile from the final test, for data.json."""
+    z = zipfile.ZipFile(zpath); r = json.loads(z.read("cameron_final.json"))
+    (a / "cameron").mkdir(parents=True, exist_ok=True)
+    lab = "middle"
+    (a / "cameron" / "before_perimeter.png").write_bytes(outline_overlay(z.read(f"cameron/{lab}_before.png"), z.read(f"cameron/{lab}_mask.png"), tint=False))
+    for kind in ("anvil", "real"):
+        (a / "cameron" / f"{kind}.png").write_bytes(z.read(f"cameron/{lab}_{kind}.png"))
+    m, c = r["model"], r["copy_baseline"]
+    gain = lambda k: 1 - m[k] / c[k]
+    word = lambda g: f"{abs(g):.0%} {'lower' if g > 0 else 'higher'}"
+    if abs(gain("all")) < 0.02:
+        verdict = f"about a tie with copying ({m['all']:.4f} vs {c['all']:.4f} overall)."
+    else:
+        verdict = f"overall error {word(gain('all'))} than copying ({m['all']:.4f} vs {c['all']:.4f})."
+    verdict = verdict[:-1] + f"; Anvil is better on only {r['share_tiles_model_beats_copy_all']:.0%} of tiles."
+    pick = r["picks"][lab]
+    return {"tiles": r["tiles"], "model": m, "copy": c, "verdict": verdict[0].upper() + verdict[1:],
+            "after_label": after_label(r), "perimeter_source": r["perimeter_source"],
+            "share_beats_all": r["share_tiles_model_beats_copy_all"],
+            "share_beats_inside": r["share_tiles_model_beats_copy_inside"],
+            "example": {"id": pick["i"], "before": "assets/cameron/before_perimeter.png",
+                        "anvil": "assets/cameron/anvil.png", "real": "assets/cameron/real.png"},
+            "caption": (f"A typical tile: the middle of {len([1 for t in r['per_tile'] if t.get('inside_share', 0) >= 0.2])} tiles "
+                        f"at least 20% inside the perimeter, ranked by Anvil vs copying"
+                        f"{'; the whole tile is inside the perimeter' if pick['inside_share'] > 0.98 else ''}. "
+                        f"Anvil {pick['model_inside']:.4f} vs copying {pick['copy_inside']:.4f} on this tile.")}
+
+
+def main(export_dir: Path, out: Path, slide8: Path | None = None, cameron: Path | None = None):
     media = zipfile.ZipFile(export_dir / "site_media.zip"); tilez = zipfile.ZipFile(export_dir / "site_tiles.zip")
     meta = json.loads(media.read("meta.json"))
     a = out / "assets"
@@ -102,10 +141,13 @@ def main(export_dir: Path, out: Path, slide8: Path | None = None):
 
     site = {"hero": site_hero, "tile_px": meta["tile_px"], "best_step": meta["best_step"], "val": meta["val"], "copy_val": meta["copy_val"],
             "n_val_tiles": meta["n_val_tiles"], "slides": slides, "examples": examples, "tiles": tiles}
+    if cameron is not None:
+        site["cameron"] = cameron_block(cameron, a)
     (a / "data.json").write_text(json.dumps(site, indent=1))
     print(f"site at {out}: {len(slides)} slides, {len(examples)} examples, {len(tiles)} demo tiles")
 
 
 if __name__ == "__main__":
     s8 = Path(sys.argv[3]) if len(sys.argv) > 3 else None
-    main(Path(sys.argv[1]), Path(sys.argv[2]), s8)
+    cp = Path(sys.argv[4]) if len(sys.argv) > 4 else None
+    main(Path(sys.argv[1]), Path(sys.argv[2]), s8, cp)

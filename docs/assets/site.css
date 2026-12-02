@@ -139,3 +139,9 @@ footer p { max-width: 90ch; }
   .ex { grid-template-columns: 1fr 1fr; }
   .ex figure:first-of-type { grid-column: 1 / -1; }
 }
+
+/* final test example row */
+.cp-ex { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; max-width: 640px; margin-top: 0.6rem; }
+.cp-ex figure { margin: 0; }
+.cp-ex img { width: 100%; aspect-ratio: 1; image-rendering: pixelated; }
+.cp-ex figcaption { font-size: 0.85rem; margin-top: 0.2rem; }

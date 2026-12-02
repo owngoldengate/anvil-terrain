@@ -1,4 +1,4 @@
-"""Slide 8 for the website, drawn with the deck's own layout, without the held-out Cameron Peak result."""
+"""Slide 8 for the website, drawn with the deck's own layout, with the Cameron Peak final-test line."""
 import sys
 import matplotlib; matplotlib.use("agg")
 import matplotlib.pyplot as plt
@@ -15,8 +15,8 @@ lines = ["Every Anvil image is SYNTHETIC: a visualization, not a forecast.",
          "It sees the terrain (elevation, slope, which way slopes face) but not wind, fuel or weather.",
          "Trained on one fire so far (Pine Gulch: grass, sage, pinyon-juniper).",
          "Its 'after' is about 4 weeks after containment: early post-fire, not later recovery.",
-         "Scores are on Pine Gulch validation tiles, which also chose the checkpoint.",
-         "A second, held-out fire (Cameron Peak) is kept separate and not shown here."]
+         "Pine Gulch scores are on validation tiles, which also chose the checkpoint.",
+         "On a fire it never trained on (Cameron Peak), it about ties with copying the before image."]
 fig = plt.figure(figsize=(14, 6)); _blank(fig)
 for k, t in enumerate(lines):
     fig.text(0.04, 0.80 - k * 0.105, "•  " + t, fontsize=14.5)

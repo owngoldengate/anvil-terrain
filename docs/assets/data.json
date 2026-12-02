@@ -47,7 +47,7 @@
   },
   {
    "src": "assets/slides/slide_8.png",
-   "alt": "What Anvil can and can't do: every image is synthetic; it is conditional; it sees terrain but not wind, fuel or weather; trained on one fire; its after is about four weeks after containment; scores also chose the checkpoint."
+   "alt": "What Anvil can and can't do: every image is synthetic; it is conditional; it sees terrain but not wind, fuel or weather; trained on one fire; its after is about four weeks after containment; Pine Gulch scores also chose the checkpoint; on a new fire, Cameron Peak, it about ties with copying."
   },
   {
    "src": "assets/slides/slide_9.png",
@@ -185,5 +185,30 @@
    "ref": "assets/tiles/t29_ref.f16",
    "real": "assets/tiles/t29_real.png"
   }
- ]
+ ],
+ "cameron": {
+  "tiles": 208,
+  "model": {
+   "all": 0.04690789606448867,
+   "inside_burn": 0.05473070981596866,
+   "outside_burn": 0.034056623458699545
+  },
+  "copy": {
+   "all": 0.04722530123576377,
+   "inside_burn": 0.05648410458703033,
+   "outside_burn": 0.03201498633180674
+  },
+  "verdict": "About a tie with copying (0.0469 vs 0.0472 overall); Anvil is better on only 34% of tiles.",
+  "after_label": "the following summer (Aug 4, 2021, about 8 months after containment)",
+  "perimeter_source": "file cameron_peak_2020.geojson",
+  "share_beats_all": 0.33653846153846156,
+  "share_beats_inside": 0.45394736842105265,
+  "example": {
+   "id": 203,
+   "before": "assets/cameron/before_perimeter.png",
+   "anvil": "assets/cameron/anvil.png",
+   "real": "assets/cameron/real.png"
+  },
+  "caption": "A typical tile: the middle of 140 tiles at least 20% inside the perimeter, ranked by Anvil vs copying; the whole tile is inside the perimeter. Anvil 0.0535 vs copying 0.0527 on this tile."
+ }
 }

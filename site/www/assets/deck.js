@@ -97,5 +97,22 @@
     list.appendChild(el);
   });
 
+  // ---------- final test (Cameron Peak) ----------
+  const cp = data.cameron;
+  if (cp && $("#cp-rows")) {
+    const f4 = (v) => v.toFixed(4);
+    $("#cp-tiles").textContent = cp.tiles;
+    $("#cp-rows").innerHTML = [["Copy the before image", cp.copy], ["Anvil", cp.model]].map(([n, v]) =>
+      `<tr><td>${n}</td><td>${f4(v.all)}</td><td>${f4(v.inside_burn)}</td><td>${f4(v.outside_burn)}</td></tr>`).join("");
+    $("#cp-verdict").textContent = cp.verdict;
+    if (cp.after_label) $("#cp-after").textContent = cp.after_label;
+    const e = cp.example;
+    $("#cp-example").innerHTML = `
+      <figure><img src="${e.before}" alt="Cameron Peak tile before the fire, entirely inside the official perimeter"><figcaption>Before</figcaption></figure>
+      <figure><img src="${e.anvil}" alt="Anvil's synthetic after image for the Cameron Peak tile"><figcaption>Anvil (synthetic)</figcaption></figure>
+      <figure><img src="${e.real}" alt="The real after image for the Cameron Peak tile, a year later"><figcaption>Real</figcaption></figure>`;
+    $("#cp-caption").textContent = cp.caption;
+  }
+
 
 })();

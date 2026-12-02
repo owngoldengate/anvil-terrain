@@ -67,6 +67,12 @@
 .ex-grid .ex img { max-height: 24dvh; width: 100%; object-fit: cover; }
 .ex-grid .ex figcaption { display: none; }
 
+/* final test example row */
+.cp-ex { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; margin-top: 0.4rem; }
+.cp-ex figure { margin: 0; }
+.cp-ex img { width: 100%; max-height: 22dvh; object-fit: contain; aspect-ratio: 1; image-rendering: pixelated; }
+.cp-ex figcaption { font-size: 0.85rem; margin-top: 0.2rem; }
+
 .links { display: flex; flex-wrap: wrap; gap: 0.6rem 1.4rem; margin-top: 1.8rem; font: 600 1.2rem/1.2 var(--display); }
 
 /* speaker notes */

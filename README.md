@@ -25,7 +25,8 @@ services and no accounts beyond Google. It:
 3. saves checkpoints to your own Google Drive so training can resume after a disconnect,
 4. ends with a presentation section: slides, a live "draw your own fire" demo and a gallery of selected (best-case) examples.
 
-The 2020 Cameron Peak fire is held out as the final test the model never sees during training.
+The 2020 Cameron Peak fire is held out as the final test the model never sees during training
+(result below: about a tie with copying the before image).
 
 Colab will ask to connect to *your* Google Drive. That's where your downloads and checkpoints go.
 Nothing is sent anywhere else.
@@ -42,14 +43,14 @@ Nothing is sent anywhere else.
 
 ## Results so far
 
-There are two separate results, and their numbers should not be compared with each other.
+There are three separate results, and their numbers should not be compared with each other.
 
 ### 1. Pine Gulch checkpoint (the model in the notebook and demo)
 
 Mean absolute error on the Pine Gulch **validation strip**, in the notebook's scaled reflectance
 units (lower is better). These tiles were never trained on, but the same validation score was used
 to **choose the checkpoint** (early stopping). That makes the numbers somewhat optimistic: they are
-not an independent test. The independent test is the held-out 2020 Cameron Peak fire.
+not an independent test. The independent test is the held-out 2020 Cameron Peak fire (section 2).
 
 | Model | Overall | Inside outline | Outside outline |
 |---|---|---|---|
@@ -65,7 +66,27 @@ not an independent test. The independent test is the held-out 2020 Cameron Peak 
 - Version 3 fixes a data-augmentation bug: rotating a tile used to scramble the "northness" terrain
   input. It scores about the same as v2.
 
-### 2. Five-fire pilot (separate experiment, separate model)
+### 2. Final test: Cameron Peak (a fire the model never trained on)
+
+The same v3 checkpoint (step 700), run on the 2020 Cameron Peak fire, conifer forest west of Fort
+Collins (`site/Anvil_Final_Test.ipynb`, which runs the notebook's Step 10 unchanged). The model is
+given the **official fire perimeter**, not an outline traced from the answer image. Same error
+measure and units as section 1, over 208 tiles (lower is better).
+
+| Model | Overall | Inside perimeter | Outside perimeter |
+|---|---|---|---|
+| Copy the before image (baseline) | 0.0472 | 0.0565 | 0.0320 |
+| Anvil Terrain v3 (step 700) | **0.0469** | **0.0547** | 0.0341 |
+
+- About a tie: 1% lower error overall, 3% lower inside the perimeter, 6% higher outside it.
+  Anvil beats copying on only 34% of tiles (45% of tiles inside the perimeter).
+- Harder than Pine Gulch: a different landscape (forest, not grass and sage), a coarser outline
+  that includes unburned patches, and an "after" from the following summer (before 9 Aug 2020,
+  after 4 Aug 2021, about 8 months after containment).
+- Not perfectly blind: Cameron Peak was also scored a few times earlier in the project, including
+  with earlier models.
+
+### 3. Five-fire pilot (separate experiment, separate model)
 
 An independent multi-fire experiment (run by the ChatGPT/Codex side of the project) on five
 *other* development fires, using leave-one-fire-out folds. Pine Gulch is not one of the five, and
