@@ -23,6 +23,11 @@
     slides[i].scrollTop = 0;
     if (push) history.replaceState(null, "", `#${i + 1}`);
     document.title = `${slides[i].getAttribute("aria-label")} · Anvil Terrain`;
+    // videos: play the active slide's video from the start, pause and rewind the others
+    slides.forEach((s, n) => s.querySelectorAll("video").forEach((v) => {
+      if (n === i) { if (v.hasAttribute("data-autoplay")) { v.currentTime = 0; v.play().catch(() => {}); } }
+      else { v.pause(); v.currentTime = 0; }
+    }));
   }
   const fromHash = () => Math.max(0, (parseInt(location.hash.slice(1), 10) || 1) - 1);
   window.addEventListener("hashchange", () => go(fromHash(), false));
@@ -43,6 +48,8 @@
     const t = e.target;
     if (t.matches("input, textarea, select, [contenteditable]") || e.metaKey || e.ctrlKey || e.altKey) return;
     if (t.matches("button, a") && (e.key === " " || e.key === "Enter")) return;
+    const vid = slides[i].querySelector("video");
+    if (vid && e.key === " ") { vid.paused ? vid.play() : vid.pause(); e.preventDefault(); return; }
     if (["ArrowRight", "PageDown", " "].includes(e.key)) { go(i + 1); e.preventDefault(); }
     else if (["ArrowLeft", "PageUp"].includes(e.key)) { go(i - 1); e.preventDefault(); }
     else if (e.key === "Home") go(0);

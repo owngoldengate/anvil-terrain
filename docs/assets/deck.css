@@ -169,3 +169,6 @@ table.related { font-size: 0.98rem; margin-top: 0.6rem; }
 table.related td, table.related th { text-align: left; vertical-align: top; padding: 0.45rem 0.6rem; }
 table.related td:first-child { font-weight: 600; white-space: nowrap; }
 table.related td:nth-child(2) { white-space: nowrap; }
+
+/* demo video */
+video.plate { display: block; background: #000; aspect-ratio: 16 / 9; height: auto; }

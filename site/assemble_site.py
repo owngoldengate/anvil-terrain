@@ -91,6 +91,8 @@ def main(export_dir: Path, out: Path, slide8: Path | None = None, cameron: Path 
     for f in ("site.css", "deck.css", "site.js", "deck.js", "demo.js", "favicon.svg"):
         shutil.copy(HERE / "www" / "assets" / f, a / f)
     (out / ".nojekyll").write_text("")
+    if (HERE / "www" / "assets" / "video").exists():
+        shutil.copytree(HERE / "www" / "assets" / "video", a / "video", dirs_exist_ok=True)
     shutil.copy(HERE / "build" / "anvil_unet.onnx", a / "model" / "anvil_unet.onnx")
     for f in ("ort.wasm.min.js", "ort-wasm-simd-threaded.wasm", "ort-wasm-simd-threaded.mjs"):
         shutil.copy(Path("/tmp/ortw/node_modules/onnxruntime-web/dist") / f, a / "ort" / f)
