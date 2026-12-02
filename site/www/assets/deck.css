@@ -19,6 +19,8 @@
 .slide h1 { font-size: clamp(3.4rem, 9vw, 7rem); font-weight: 700; margin: 0 0 0.2em; }
 .slide h2 { font-size: clamp(2rem, 4.4vw, 3.4rem); margin: 0 0 0.6em; }
 .slide .lede { font-size: clamp(1.3rem, 2.2vw, 1.75rem); line-height: 1.35; color: #fff; max-width: 26ch; }
+.slide .acronym { font: 500 clamp(1.05rem, 1.6vw, 1.35rem)/1.3 var(--display); color: #dfe5e2; margin: 0.2rem 0 1rem; letter-spacing: 0.01em; }
+.slide .acronym b { color: var(--outline); font-weight: 700; }
 .slide .byline { font: 500 1.25rem/1.3 var(--display); color: var(--outline); margin-top: 1.5rem; }
 .slide .hint { font-size: 0.95rem; color: #9fb0b6; margin-top: 2.5rem; }
 .slide .big { font-size: clamp(1.15rem, 1.9vw, 1.5rem); line-height: 1.5; max-width: 52ch; }
