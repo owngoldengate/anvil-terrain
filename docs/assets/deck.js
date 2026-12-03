@@ -25,7 +25,7 @@
     document.title = `${slides[i].getAttribute("aria-label")} · Anvil Terrain`;
     // videos: play the active slide's video from the start, pause and rewind the others
     slides.forEach((s, n) => s.querySelectorAll("video").forEach((v) => {
-      if (n === i) { if (v.hasAttribute("data-autoplay")) { v.currentTime = 0; v.play().catch(() => {}); } }
+      if (n === i) { if (v.hasAttribute("data-autoplay")) { v.currentTime = 0; v.play().catch(() => { v.muted = true; v.play().catch(() => {}); }); } }
       else { v.pause(); v.currentTime = 0; }
     }));
   }
